@@ -1,4 +1,4 @@
-## Welcome to Grace's Candy Shop!
+## Flexible Learning Bootstrapping Applet (prev. Grace's Candy Shop)
 
 This is a repository that builds a Shiny App at <https://grcetmpk.shinyapps.io/bootstrap_dsci100/>.
 
