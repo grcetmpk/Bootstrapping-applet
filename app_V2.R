@@ -5,8 +5,8 @@ ui <- fluidPage(
     tags$style(HTML("
       /* Base styles */
       body {
-        background-color: #0f1117;
-        color: #e2e8f0;
+        background-color: #f5f0e8;
+        color: #2d2a24;
         font-family: 'Georgia', serif;
         margin: 0;
       }
@@ -19,10 +19,10 @@ ui <- fluidPage(
 
       /* Sidebar */
       .sidebar {
-        width: 300px;
-        min-width: 300px;
-        background-color: #1a1d27;
-        border-right: 1px solid #2d3148;
+        width: 250px;
+        min-width: 200px;
+        background-color: #ede8de;
+        border-right: 1px solid #d4cdbf;
         padding: 24px 16px;
         display: block;
         position: sticky;
@@ -34,7 +34,7 @@ ui <- fluidPage(
       .sidebar-title {
         font-size: 18px;
         font-weight: bold;
-        color: #a78bfa;
+        color: #7c5cbf;
         margin-bottom: 20px;
         letter-spacing: 0.05em;
         text-transform: uppercase;
@@ -52,7 +52,7 @@ ui <- fluidPage(
       }
 
       .sidebar-controls label {
-        color: #94a3b8;
+        color: #6b6459;
         font-size: 12px;
         text-transform: uppercase;
         letter-spacing: 0.05em;
@@ -62,16 +62,16 @@ ui <- fluidPage(
 
       .sidebar-controls .irs--shiny .irs-bar,
       .sidebar-controls .irs--shiny .irs-single {
-        background: #a78bfa;
-        border-color: #a78bfa;
+        background: #7c5cbf;
+        border-color: #7c5cbf;
       }
 
       .sidebar-controls .irs--shiny .irs-handle {
-        border-color: #a78bfa;
+        border-color: #7c5cbf;
       }
 
       .sidebar-divider {
-        border-top: 1px solid #2d3148;
+        border-top: 1px solid #d4cdbf;
         margin: 8px 0 16px 0;
       }
 
@@ -87,8 +87,7 @@ ui <- fluidPage(
       #bootstrap_btn:focus-visible {
         outline: none !important;
         box-shadow: none !important;
-        border: none !important;
-        color: #a78bfa !important;
+        color: #7c5cbf !important;
         filter: none !important;
       }
 
@@ -106,8 +105,7 @@ ui <- fluidPage(
       #bootstrap_1000_btn:focus-visible {
         outline: none !important;
         box-shadow: none !important;
-        border: none !important;
-        color: #a78bfa !important;
+        color: #7c5cbf !important;
         filter: none !important;
       }
 
@@ -115,19 +113,19 @@ ui <- fluidPage(
         padding: 10px 14px;
         border-radius: 6px;
         cursor: pointer;
-        color: #94a3b8;
+        color: #6b6459;
         font-size: 14px;
         transition: background 0.2s, color 0.2s;
       }
 
       .sidebar-item:hover {
         background-color: #2d3148;
-        color: #e2e8f0;
+        color: #2d2a24;
       }
 
       .sidebar-item.active {
         background-color: #2d3148;
-        color: #a78bfa;
+        color: #7c5cbf;
         font-weight: bold;
       }
 
@@ -148,8 +146,8 @@ ui <- fluidPage(
       }
 
       .section-panel {
-        background-color: #1a1d27;
-        border: 1px solid #2d3148;
+        background-color: #ede8de;
+        border: 1px solid #d4cdbf;
         border-radius: 10px;
         padding: 24px;
       }
@@ -158,16 +156,16 @@ ui <- fluidPage(
         margin-top: 0;
         font-size: 16px;
         font-weight: bold;
-        color: #a78bfa;
+        color: #7c5cbf;
         letter-spacing: 0.04em;
         text-transform: uppercase;
-        border-bottom: 1px solid #2d3148;
+        border-bottom: 1px solid #d4cdbf;
         padding-bottom: 10px;
         margin-bottom: 16px;
       }
 
       .section-panel p {
-        color: #94a3b8;
+        color: #6b6459;
         font-size: 14px;
         line-height: 1.6;
         margin: 0;
@@ -177,12 +175,12 @@ ui <- fluidPage(
       .page-title {
         font-size: 22px;
         font-weight: bold;
-        color: #e2e8f0;
+        color: #2d2a24;
         margin-bottom: 4px;
       }
 
       .page-subtitle {
-        color: #64748b;
+        color: #6b6459;
         font-size: 13px;
         margin-bottom: 4px;
       }
@@ -223,17 +221,17 @@ ui <- fluidPage(
           tags$div(style = "clear: both;"),
           div(class = "sidebar-divider"),
           
-          actionButton("sample_btn", "Sample Candies",
+          actionButton("sample_btn", "Sample Carrots",
                        class = "sidebar-item active",
-                       style = "width: 100%; text-align: left; background: none; border: none;"
+                       style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal;margin-bottom: 8px;"
           ),
-          actionButton("bootstrap_btn", "1 Bootstrap Sample of Candies",
+          actionButton("bootstrap_btn", "Generate 1 Bootstrap Sample of Carotts",
                        class = "sidebar-item active",
-                       style = "width: 100%; text-align: left; background: none; border: none;"
+                       style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal;margin-bottom: 8px;"
           ),
-          actionButton("bootstrap_1000_btn", "1000 Bootstrap Samples",
+          actionButton("bootstrap_1000_btn", "Generate 1000 Bootstrap Samples",
                        class = "sidebar-item active",
-                       style = "width: 100%; text-align: left; background: none; border: none;"
+                       style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal;margin-bottom: 8px;"
           )
       ),
       
@@ -313,7 +311,7 @@ server <- function(input, output, session) {
   }, ignoreInit = TRUE)
   
   
-  candy_plot <- function(heights, title, animate = FALSE, indices = NULL) {
+  candy_plot <- function(heights, title, animate = FALSE) {
     renderUI({
       if (animate) {
         req(single_bootstrap_active())
@@ -322,14 +320,14 @@ server <- function(input, output, session) {
       req(heights())
       
       h_data <- if (animate) heights()$values else heights()
-      idx <- if (animate) heights()$indices else NULL
-      n <- length(h_data)
+      idx    <- if (animate) heights()$indices else NULL
+      n      <- length(h_data)
       
       max_val <- 2 * isolate(input$true_average)
-      max_px <- 50
+      max_px  <- 50
       
       carrot_divs <- lapply(seq_along(h_data), function(i) {
-        h <- h_data[i]
+        h  <- h_data[i]
         px <- max(12, round((h / max_val) * max_px))
         tags$div(
           id = if (animate) paste0("carrot-boot-", i) else paste0("carrot-orig-", i),
@@ -342,7 +340,7 @@ server <- function(input, output, session) {
             "🥕"
           ),
           tags$div(
-            style = "font-size: 11px; font-weight: bold; color: #e2e8f0;",
+            style = "font-size: 11px; font-weight: bold; color: #2d2a24;",
             round(h, 2)
           )
         )
@@ -359,46 +357,55 @@ server <- function(input, output, session) {
             (function() {
               var n = %d;
               var indices = %s;
+              var origCount = %d;
               function revealCarrot(i) {
                 if (i > n) {
-                  // clear all highlights when done, n = sample size
-                  for (var j = 1; j <= %d; j++) {
+                  for (var j = 1; j <= origCount; j++) {
                     var orig = document.getElementById('carrot-orig-' + j);
                     if (orig) { orig.style.filter = 'none'; orig.style.outline = 'none'; }
                   }
                   var meanEl = document.getElementById('bootstrap-mean');
-                  if (meanEl) meanEl.style.opacity = '1';                 
+                  if (meanEl) meanEl.style.opacity = '1';
                   Shiny.setInputValue('animation_done', Math.random());
                   return;
                 }
-                // reveal bootstrap carrot, get carrot is assigned an orig id and boot id
                 var boot = document.getElementById('carrot-boot-' + i);
                 if (boot) boot.style.opacity = '1';
 
-                // clear previous highlight
                 if (i > 1) {
                   var prevOrig = document.getElementById('carrot-orig-' + indices[i-2]);
-                  if (prevOrig) prevOrig.style.filter = 'none';
-                  if (prevOrig) prevOrig.style.outline = 'none';
-                  if (prevOrig) prevOrig.style.borderRadius = '0';
+                  if (prevOrig) {
+                    prevOrig.style.filter = 'none';
+                    prevOrig.style.outline = 'none';
+                    prevOrig.style.borderRadius = '0';
+                    prevOrig.style.opacity = '0.35';
+                  }
                 }
 
-                // highlight source in original
                 var origEl = document.getElementById('carrot-orig-' + indices[i-1]);
-                if (origEl) origEl.style.filter = 'brightness(2) drop-shadow(0 0 8px white)';
-                if (origEl) origEl.style.outline = '2px solid white';
-                if (origEl) origEl.style.borderRadius = '6px';
+                if (origEl) {
+                  origEl.style.opacity = '1';
+                  origEl.style.filter = 'brightness(2) drop-shadow(0 0 8px white)';
+                  origEl.style.outline = '2px solid white';
+                  origEl.style.borderRadius = '6px';
+                }
 
-                setTimeout(function() { revealCarrot(i + 1); }, 300);
+                var delay = i <= 10 ? 300 : 0;
+                setTimeout(function() { revealCarrot(i + 1); }, delay);
               }
-              setTimeout(function() { revealCarrot(1); }, 50);
+              setTimeout(function() {
+                for (var j = 1; j <= origCount; j++) {
+                  var orig = document.getElementById('carrot-orig-' + j);
+                  if (orig) { orig.style.filter = 'none'; orig.style.outline = 'none'; orig.style.opacity = '1'; }
+                }
+                revealCarrot(1);
+              }, 50);
             })();
           ", n, indices_js, length(sample_data()))))
         }
       )
     })
   }
-  
   
   output$section1_ui <- renderUI({
     if (input$sample_btn == 0) {
@@ -428,6 +435,10 @@ server <- function(input, output, session) {
       m <- bootstrap_current_mean()
       div(class = "section-panel",
           h3("Bootstrap Sample"),
+          tags$p(
+            style = "color: #6b6459; font-size: 11px; margin-bottom: 4px; font-style: italic;",
+            "labels represent carrot heights"
+          ),
           tags$p(id = "bootstrap-mean",
                  style = "color: #a78bfa; font-size: 13px; margin-bottom: 12px; opacity: 0; transition: opacity 0.5s;",
                  paste0("Bootstrap mean: ", m)
@@ -448,48 +459,70 @@ server <- function(input, output, session) {
     } else {
       div(class = "section-panel",
           h3("Bootstrap Distribution"),
-          tags$p(style = "color: #a78bfa; font-size: 13px; margin-bottom: 12px;",
+          tags$p(style = "color: #7c5cbf; font-size: 13px; margin-bottom: 12px;",
                  paste0(length(bootstrap_means()), " bootstrap samples")
           ),
-          if (length(histogram_means()) > 0) plotOutput("bootstrap_hist", height = "250px")
+          if (length(histogram_means()) > 0) tagList(
+            plotOutput("bootstrap_hist", height = "250px"),
+            tags$div(
+              style = "display: flex; gap: 24px; margin-top: 10px; font-size: 13px; flex-wrap: wrap;",
+              tags$div(
+                style = "display: flex; align-items: center; gap: 8px;",
+                tags$div(style = "width: 24px; border-top: 2px dashed #d4a017;"),
+                tags$span(style = "color: #6b6459;",
+                          paste0("Mean of Bootstrap Means: ", round(mean(histogram_means()), 3))
+                )
+              ),
+              tags$div(
+                style = "display: flex; align-items: center; gap: 8px;",
+                tags$div(style = "width: 24px; border-top: 2px dashed #c0392b;"),
+                tags$span(style = "color: #6b6459;",
+                          paste0("True average: ", isolate(input$true_average))
+                )
+              ),
+              tags$div(
+                style = "display: flex; align-items: center; gap: 8px;",
+                tags$div(style = "width: 24px; border-top: 2px dashed #1b3a6b;"),
+                tags$span(style = "color: #6b6459;",
+                          paste0("Sample mean: ", round(mean(isolate(sample_data())), 3))
+                )
+              )
+            )
+          )
       )
     }
   })
   
   output$bootstrap_hist <- renderPlot({
-    req(length(bootstrap_means()) > 0)
-    means <- histogram_means()
-    x_min <- 0
-    x_max <- 2 * isolate(input$true_average)
-    bin_width <- (x_max - x_min) / 50  # 50 fixed bins across the range
+    req(length(histogram_means()) > 0)
+    means     <- histogram_means()
+    x_min     <- min(means) - 1
+    x_max     <- max(means) + 1
+    bin_width <- (x_max - x_min) / 50
     
-    par(bg = "#1a1d27", mar = c(4, 4, 1, 1))
+    h_info    <- hist(means, plot = FALSE, breaks = seq(x_min, x_max, by = bin_width))
+    y_max     <- max(h_info$counts) * 1.3
+    
+    par(bg = "#ede8de", mar = c(4, 4, 1, 1))
     hist(means,
-         col = "#a78bfa",
-         border = "#0f1117",
-         main = "",
-         xlab = "Bootstrap Mean",
-         ylab = "Count",
-         col.lab = "#94a3b8",
-         col.axis = "#94a3b8",
-         breaks = seq(x_min, x_max, by = bin_width),
-         xlim = c(x_min, x_max)
+         col      = "#7c5cbf",
+         border   = "#f5f0e8",
+         main     = "",
+         xlab     = "Bootstrap Mean",
+         ylab     = "Count",
+         col.lab  = "#6b6459",
+         col.axis = "#6b6459",
+         breaks   = seq(x_min, x_max, by = bin_width),
+         xlim     = c(x_min, x_max),
+         ylim     = c(0, y_max)
     )
-    abline(v = mean(means), col = "#f87171", lwd = 2, lty = 2)
-    abline(v = isolate(input$true_average), col = "#4ade80", lwd = 2, lty = 2)
-    legend("topright",
-           legend = c("Mean of means", "True average"),
-           col = c("#f87171", "#4ade80"),
-           lwd = 2, lty = 2,
-           text.col = "#94a3b8",
-           bg = "#1a1d27",
-           border = "#2d3148"
-    )
-  }, bg = "#1a1d27")
-
-  output$sample_plot <- candy_plot(sample_data, "Original Sample", animate = FALSE)
+    segments(x0 = mean(means),                    y0 = 0, y1 = y_max, col = "#d4a017", lwd = 0.5, lty = 2)
+    segments(x0 = isolate(input$true_average),    y0 = 0, y1 = y_max, col = "#c0392b", lwd = 0.5, lty = 2)
+    segments(x0 = isolate(mean(sample_data())),   y0 = 0, y1 = y_max, col = "#1b3a6b", lwd = 0.5, lty = 3)
+  }, bg = "#ede8de")
+  
+  output$sample_plot    <- candy_plot(sample_data, "Original Sample", animate = FALSE)
   output$bootstrap_plot <- candy_plot(last_bootstrap_indices, "Bootstrap Sample", animate = TRUE)
   
 }
-
 shinyApp(ui = ui, server = server)
