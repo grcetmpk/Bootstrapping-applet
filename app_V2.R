@@ -197,6 +197,59 @@ ui <- fluidPage(
         color: #6b6459;
         font-size: 13px;
       }
+      
+      .info-panel {
+        position: fixed;
+        top: 50%;
+        left: 60%;
+        transform: translate(-50%, -50%);
+        width: 350px;
+        max-height: 80vh;
+        background-color: #ede8de;
+        border: 1px solid #d4cdbf;
+        border-radius: 10px;
+        padding: 24px;
+        overflow: auto;
+        resize: both;
+        min-width: 250px;
+        min-height: 150px;
+        z-index: 1000;
+        display: none;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+        cursor: default;
+      }
+      .info-panel.open {
+        display: block;
+      }
+      .info-panel h3 {
+        margin-top: 0;
+        color: #7c5cbf;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border-bottom: 1px solid #d4cdbf;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+        cursor: grab;
+      }
+      .info-panel p {
+        color: #6b6459;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 12px;
+      }
+      .info-close {
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        cursor: pointer;
+        color: #6b6459;
+        font-size: 18px;
+        line-height: 1;
+      }
+      .info-close:hover {
+        color: #2d2a24;
+      }
     "))
   ),
   
@@ -235,6 +288,26 @@ ui <- fluidPage(
       $('#bootstrap_btn').prop('disabled', true).css('opacity', '0.3');
       $('#bootstrap_1000_btn').prop('disabled', true).css('opacity', '0.3');
     });
+    $(document).on('click', '#info_btn', function() {
+      $('#info_panel').toggleClass('open');
+    });
+    $(document).on('click', '#info_close', function() {
+      $('#info_panel').removeClass('open');
+    });
+    $(document).on('mousedown', '#info_panel h3', function(e) {
+      var panel = document.getElementById('info_panel');
+      var startX = e.clientX - panel.getBoundingClientRect().left;
+      var startY = e.clientY - panel.getBoundingClientRect().top;
+      panel.style.transform = 'none';
+      function onMove(e) {
+        panel.style.left = (e.clientX - startX) + 'px';
+        panel.style.top  = (e.clientY - startY) + 'px';
+      }
+      function onUp() {
+        $(document).off('mousemove', onMove).off('mouseup', onUp);
+      }
+      $(document).on('mousemove', onMove).on('mouseup', onUp);
+    });
   ")),
   
   div(class = "app-wrapper",
@@ -244,7 +317,7 @@ ui <- fluidPage(
           
           div(class = "sidebar-controls",
               sliderInput("sample_size", "Sample Size",
-                          min = 15, max = 75, value = 30, step = 1
+                          min = 10, max = 75, value = 30, step = 1
               ),
               sliderInput("true_average", "True Average",
                           min = 0, max = 25, value = 10, step = 0.1
@@ -282,6 +355,14 @@ ui <- fluidPage(
                          selected = 1000,
                          inline = TRUE
             )
+          ),
+          tags$div(
+            style = "position: absolute; bottom: 24px; left: 16px; right: 16px;",
+            tags$button(
+              id = "info_btn",
+              "About Bootstrap Sampling",
+              style = "width: 100%; padding: 10px 14px; border-radius: 6px; background-color: #1b3a6b; color: #ffffff; border: 1px solid #1b3a6b; font-size: 13px; font-family: Georgia, serif; cursor: pointer; text-align: left;"
+            )
           )
       ),
       
@@ -293,6 +374,16 @@ ui <- fluidPage(
               uiOutput("section2_ui"),
               uiOutput("section3_ui")
           )
+      ),
+      tags$div(
+        id = "info_panel",
+        class = "info-panel",
+        tags$span(class = "info-close", id = "info_close", HTML("&times;")),
+        h3("What is Bootstrap Sampling?"),
+        tags$p("Bootstrap sampling is a resampling technique used to estimate the distribution of a statistic without making assumptions about the underlying population."),
+        tags$p("Starting from your original sample of n observations, a bootstrap sample is created by drawing n values at random with replacement — meaning the same observation can be picked multiple times."),
+        tags$p("Each bootstrap sample will differ slightly from the original. By computing the mean of each bootstrap sample and repeating this many times, you build up a distribution of bootstrap means."),
+        tags$p("This distribution approximates the sampling distribution of the mean — telling you how much your sample mean would vary if you repeated the study. It's a powerful way to quantify uncertainty without needing more data.")
       )
   )
 )
@@ -322,17 +413,23 @@ server <- function(input, output, session) {
   last_bootstrap_indices  <- reactiveVal(NULL)
   sample_active           <- reactiveVal(FALSE)
   consolidated_active     <- reactiveVal(FALSE)
+  bootstrap_count         <- reactiveVal(0)
+  animation_pending       <- reactiveVal(FALSE)
+  bootstrap_display_count <- reactiveVal(0)
   
   observeEvent(input$bootstrap_btn, {
     req(sample_data())
     indices  <- sample(seq_along(sample_data()), size = length(sample_data()), replace = TRUE)
     new_mean <- mean(sample_data()[indices])
-    bootstrap_means(c(bootstrap_means(), new_mean))
     bootstrap_current_mean(round(new_mean, 3))
     bootstrap_active(TRUE)
     last_bootstrap_indices(list(values = sample_data()[indices], indices = indices))
     single_bootstrap_active(TRUE)
     consolidated_active(FALSE)
+    session$userData$pending_mean  <- new_mean
+    session$userData$pending_means <- NULL
+    animation_pending(TRUE)
+    bootstrap_display_count(bootstrap_display_count() + 1)
   }, ignoreInit = TRUE)
   
   observeEvent(input$bootstrap_1000_btn, {
@@ -341,16 +438,30 @@ server <- function(input, output, session) {
       mean(sample(sample_data(), size = length(sample_data()), replace = TRUE))
     })
     last_indices <- sample(seq_along(sample_data()), size = length(sample_data()), replace = TRUE)
-    bootstrap_means(c(bootstrap_means(), new_means))
-    histogram_means(c(histogram_means(), new_means))
     bootstrap_current_mean(round(mean(sample_data()[last_indices]), 3))
     bootstrap_active(TRUE)
     last_bootstrap_indices(list(values = sample_data()[last_indices], indices = last_indices))
     single_bootstrap_active(TRUE)
     consolidated_active(FALSE)
+    session$userData$pending_mean  <- NULL
+    session$userData$pending_means <- new_means
+    animation_pending(TRUE)
+    bootstrap_display_count(bootstrap_display_count() + 1000)
   }, ignoreInit = TRUE)
   
   observeEvent(input$animation_done, {
+    if (!animation_pending()) return()
+    animation_pending(FALSE)
+    
+    if (!is.null(session$userData$pending_mean)) {
+      bootstrap_means(c(bootstrap_means(), session$userData$pending_mean))
+      session$userData$pending_mean <- NULL
+    }
+    if (!is.null(session$userData$pending_means)) {
+      bootstrap_means(c(bootstrap_means(), session$userData$pending_means))
+      session$userData$pending_means <- NULL
+    }
+    bootstrap_count(length(bootstrap_means()))
     histogram_means(bootstrap_means())
     consolidated_active(TRUE)
   })
@@ -364,6 +475,8 @@ server <- function(input, output, session) {
     last_bootstrap_indices(NULL)
     sample_active(FALSE)
     consolidated_active(FALSE)
+    animation_pending(FALSE)
+    bootstrap_display_count(0)
   }, ignoreInit = TRUE)
   
   observeEvent(input$sample_btn, {
@@ -375,6 +488,8 @@ server <- function(input, output, session) {
     last_bootstrap_indices(NULL)
     sample_active(TRUE)
     consolidated_active(FALSE)
+    animation_pending(FALSE)
+    bootstrap_display_count(0)
   }, ignoreInit = TRUE)
   
   candy_plot <- function(heights, title, animate = FALSE) {
@@ -457,6 +572,14 @@ server <- function(input, output, session) {
               // Capture the generation at the moment this animation starts.
               // If animGeneration changes (new button press), we stop.
               var myGen = ++window.animGeneration;
+              var counts = {};
+              
+              // Build map of origIdx -> first i (1-based) where it appears
+              var firstPos = {};
+              for (var k = 0; k < indices.length; k++) {
+                var oi = indices[k];
+                if (!(oi in firstPos)) firstPos[oi] = k + 1;
+              }
 
               function resetOrigCarrots() {
                 for (var j = 1; j <= origCount; j++) {
@@ -471,7 +594,7 @@ server <- function(input, output, session) {
                   }
                 }
               }
-
+              
               function revealCarrot(i) {
                 // Abort if a newer animation has started
                 if (window.animGeneration !== myGen) {
@@ -489,17 +612,17 @@ server <- function(input, output, session) {
                     lastOrig.style.opacity     = '0.35';
                   }
                   // Add count badges
-                  var counts = {};
+                  var finalCounts = {};
                   for (var k = 0; k < indices.length; k++) {
-                    counts[indices[k]] = (counts[indices[k]] || 0) + 1;
+                    finalCounts[indices[k]] = (finalCounts[indices[k]] || 0) + 1;
                   }
-                  for (var origIdx in counts) {
+                  for (var origIdx in finalCounts) {
                     var origEl = document.getElementById('carrot-orig-' + origIdx);
-                    if (origEl && counts[origIdx] > 0) {
+                    if (origEl && finalCounts[origIdx] > 1) {
                       origEl.style.position = 'relative';
                       var badge = document.createElement('div');
                       badge.className   = 'count-badge';
-                      badge.textContent = 'x' + counts[origIdx];
+                      badge.textContent = 'x' + finalCounts[origIdx];
                       badge.style.cssText = 'position: absolute; top: 0; right: 0; background: #7c5cbf; color: white; font-size: 9px; font-weight: bold; border-radius: 8px; padding: 1px 4px; line-height: 1.4;';
                       origEl.appendChild(badge);
                     }
@@ -510,9 +633,35 @@ server <- function(input, output, session) {
                   return;
                 }
 
-                // Show the i-th bootstrap carrot
+                // Always reveal this bootstrap carrot slot
                 var boot = document.getElementById('carrot-boot-' + i);
                 if (boot) boot.style.opacity = '1';
+                
+                // Track how many times this original carrot has been drawn
+                var origIdx = indices[i-1];
+                counts[origIdx] = (counts[origIdx] || 0) + 1;
+                var cnt = counts[origIdx];
+                
+                // On repeat draws, update badge on the FIRST occurrence of this origIdx
+                var firstSlot = document.getElementById('carrot-boot-' + firstPos[origIdx]);
+                if (cnt > 1 && firstSlot) {
+                  var badge = firstSlot.querySelector('.count-badge');
+                  if (!badge) {
+                    badge = document.createElement('div');
+                    badge.className = 'count-badge';
+                    badge.style.cssText = 'position: absolute; top: 0; right: 0; background: #7c5cbf; color: white; font-size: 9px; font-weight: bold; border-radius: 8px; padding: 1px 4px; line-height: 1.4;';
+                    firstSlot.style.position = 'relative';
+                    firstSlot.appendChild(badge);
+                  }
+                  badge.textContent = 'x' + cnt;
+                  badge.style.transition = 'none';
+                  badge.style.transform = 'scale(1.5)';
+                  setTimeout(function(b) {
+                    b.style.transition = 'transform 0.15s';
+                    b.style.transform = 'scale(1)';
+                  }, 30, badge);
+                }
+
 
                 // Un-highlight previous orig
                 if (i > 1) {
@@ -535,7 +684,8 @@ server <- function(input, output, session) {
                 }
 
                 // Use live global speed; animate first 10 steps, then go instant
-                var delay = (i <= 10) ? window.bootstrapAnimDelay : 0;
+                var animSteps = window.bootstrapAnimDelay >= 1000 ? 10 : window.bootstrapAnimDelay >= 400 ? 20 : 50;
+                var delay = (i <= animSteps) ? window.bootstrapAnimDelay : 0;
                 setTimeout(function() { revealCarrot(i + 1); }, delay);
               }
 
@@ -574,6 +724,9 @@ server <- function(input, output, session) {
           tags$p(style = "color: #7c5cbf; font-size: 13px; margin-bottom: 12px;",
                  paste0("Sample mean: ", m)
           ),
+          tags$p(style = "color: #7c5cbf; font-size: 12px; margin-bottom: 12px;",
+                 paste0("Sample size: ", length(sample_data()))
+          ),
           uiOutput("sample_plot")
       )
     }
@@ -588,15 +741,21 @@ server <- function(input, output, session) {
     } else {
       m <- bootstrap_current_mean()
       div(class = "section-panel",
-          h3(paste0(ordinal(length(bootstrap_means())), " Bootstrap Sample")),
+          h3(paste0(ordinal(bootstrap_display_count()), " Bootstrap Sample")),
           tags$p(
             style = "color: #6b6459; font-size: 11px; margin-bottom: 4px; font-style: italic;",
             "Labels represent carrot lengths in centimetres"
           ),
           tags$p(
             id = "bootstrap-mean",
-            style = "color: #7c5cbf; font-size: 13px; margin-bottom: 12px; opacity: 0; transition: opacity 0.5s;",
+            style = paste0(
+              "color: #7c5cbf; font-size: 13px; margin-bottom: 4px; transition: opacity 0.5s; opacity: ",
+              if (consolidated_active()) "1" else "0", ";"
+            ),
             paste0("Bootstrap mean: ", m)
+          ),
+          tags$p(style = "color: #7c5cbf; font-size: 12px; margin-bottom: 12px;",
+                 paste0("Sample size: ", length(sample_data()))
           ),
           if (consolidated_active()) uiOutput("consolidated_plot") else uiOutput("bootstrap_plot")
       )
@@ -717,6 +876,8 @@ server <- function(input, output, session) {
   output$bootstrap_hist <- renderPlot({
     req(length(histogram_means()) > 0)
     means     <- histogram_means()
+    
+    all_markers <- c(means, mean(means), isolate(input$true_average), isolate(mean(sample_data())))
     x_min     <- min(means) - 1
     x_max     <- max(means) + 1
     bin_width <- (x_max - x_min) / 50
