@@ -74,13 +74,16 @@ ui <- fluidPage(
         border-top: 1px solid #d4cdbf;
         margin: 8px 0 16px 0;
       }
+      
+      .irs-grid {
+        display: none !important;
+      }
+      
 
       #sample_btn,
       #sample_btn:focus,
       #sample_btn:active,
       #sample_btn:focus-visible,
-      #sample_btn:disabled,
-      #sample_btn[disabled],
       #bootstrap_btn,
       #bootstrap_btn:focus,
       #bootstrap_btn:active,
@@ -91,6 +94,9 @@ ui <- fluidPage(
         filter: none !important;
       }
 
+
+      #sample_btn:disabled,
+      #sample_btn[disabled],
       #bootstrap_btn:disabled,
       #bootstrap_btn[disabled],
       #bootstrap_1000_btn:disabled,
@@ -276,6 +282,7 @@ ui <- fluidPage(
     });
     $(document).on('click', '#sample_btn', function() {
       window.animGeneration++;
+      $('#sample_btn').prop('disabled', true).css('opacity', '0.3');      
       $('#bootstrap_btn').prop('disabled', false).css('opacity', '1');
       $('#bootstrap_1000_btn').prop('disabled', false).css('opacity', '1');
     });
@@ -285,6 +292,7 @@ ui <- fluidPage(
     });
     $(document).on('click', '#reset_btn', function() {
       window.animGeneration++;
+      $('#sample_btn').prop('disabled', false).css('opacity', '1');
       $('#bootstrap_btn').prop('disabled', true).css('opacity', '0.3');
       $('#bootstrap_1000_btn').prop('disabled', true).css('opacity', '0.3');
     });
@@ -319,7 +327,7 @@ ui <- fluidPage(
               sliderInput("sample_size", "Sample Size",
                           min = 10, max = 75, value = 30, step = 1
               ),
-              sliderInput("true_average", "True Average",
+              sliderInput("true_average", "Population Average",
                           min = 0, max = 25, value = 10, step = 0.1
               )
           ),
@@ -514,7 +522,7 @@ server <- function(input, output, session) {
           id = if (animate) paste0("carrot-boot-", i) else paste0("carrot-orig-", i),
           style = paste0(
             "display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;",
-            if (animate) " opacity: 0; transition: opacity 0.1s;" else " transition: filter 0.1s;"
+            if (animate) " display: none;" else " transition: filter 0.1s;"
           ),
           tags$div(
             style = paste0("font-size: ", px, "px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));"),
@@ -633,15 +641,15 @@ server <- function(input, output, session) {
                   return;
                 }
 
-                // Always reveal this bootstrap carrot slot
-                var boot = document.getElementById('carrot-boot-' + i);
-                if (boot) boot.style.opacity = '1';
-                
-                // Track how many times this original carrot has been drawn
-                var origIdx = indices[i-1];
+                var origIdx = indices[i - 1];
+
                 counts[origIdx] = (counts[origIdx] || 0) + 1;
                 var cnt = counts[origIdx];
-                
+                var boot = document.getElementById('carrot-boot-' + i);
+                if (!boot) return;
+
+                if (cnt === 1) { boot.style.display = 'flex'; boot.style.opacity = '1'; }                                
+
                 // On repeat draws, update badge on the FIRST occurrence of this origIdx
                 var firstSlot = document.getElementById('carrot-boot-' + firstPos[origIdx]);
                 if (cnt > 1 && firstSlot) {
@@ -718,10 +726,10 @@ server <- function(input, output, session) {
           p("Press 'Sample Carrots' to generate a sample.")
       )
     } else {
-      m <- round(mean(sample_data()), 3)
+      m <- round(mean(sample_data()), 2)
       div(class = "section-panel",
           h3("Sample of Carrot Lengths"),
-          tags$p(style = "color: #7c5cbf; font-size: 13px; margin-bottom: 12px;",
+          tags$p(style = "color: #7c5cbf; font-size: 12px; margin-bottom: 12px;",
                  paste0("Sample mean: ", m)
           ),
           tags$p(style = "color: #7c5cbf; font-size: 12px; margin-bottom: 12px;",
@@ -739,7 +747,7 @@ server <- function(input, output, session) {
           p("Press 'Generate 1 Bootstrap Sample of Carrots' to sample with replacement from the original.")
       )
     } else {
-      m <- bootstrap_current_mean()
+      m <- round(bootstrap_current_mean(), 2)
       div(class = "section-panel",
           h3(paste0(ordinal(bootstrap_display_count()), " Bootstrap Sample")),
           tags$p(
@@ -749,7 +757,7 @@ server <- function(input, output, session) {
           tags$p(
             id = "bootstrap-mean",
             style = paste0(
-              "color: #7c5cbf; font-size: 13px; margin-bottom: 4px; transition: opacity 0.5s; opacity: ",
+              "color: #7c5cbf; font-size: 12px; margin-bottom: 4px; transition: opacity 0.5s; opacity: ",
               if (consolidated_active()) "1" else "0", ";"
             ),
             paste0("Bootstrap mean: ", m)
@@ -848,21 +856,21 @@ server <- function(input, output, session) {
               style = "display: flex; gap: 24px; margin-top: 10px; font-size: 13px; flex-wrap: wrap;",
               tags$div(
                 style = "display: flex; align-items: center; gap: 8px;",
-                tags$div(style = "width: 24px; border-top: 2px dashed #d4a017;"),
+                tags$div(style = "width: 24px; border-top: 2px dashed #E69F00;"),
                 tags$span(style = "color: #6b6459;",
                           paste0("Mean of Bootstrap Means: ", round(mean(histogram_means()), 3))
                 )
               ),
               tags$div(
                 style = "display: flex; align-items: center; gap: 8px;",
-                tags$div(style = "width: 24px; border-top: 2px dashed #c0392b;"),
+                tags$div(style = "width: 24px; border-top: 2px dashed #CC79A7;"),
                 tags$span(style = "color: #6b6459;",
                           paste0("Population Mean: ", isolate(input$true_average))
                 )
               ),
               tags$div(
                 style = "display: flex; align-items: center; gap: 8px;",
-                tags$div(style = "width: 24px; border-top: 2px dashed #1b3a6b;"),
+                tags$div(style = "width: 24px; border-top: 2px dashed #56B4E9;"),
                 tags$span(style = "color: #6b6459;",
                           paste0("Sample Mean: ", round(mean(isolate(sample_data())), 3))
                 )
@@ -880,27 +888,27 @@ server <- function(input, output, session) {
     all_markers <- c(means, mean(means), isolate(input$true_average), isolate(mean(sample_data())))
     x_min     <- min(means) - 1
     x_max     <- max(means) + 1
-    bin_width <- (x_max - x_min) / 50
+    bin_width <- 0.25 # (x_max - x_min) / (isolate(input$true_average) * 2)
     
     h_info <- hist(means, plot = FALSE, breaks = seq(x_min, x_max, by = bin_width))
     y_max  <- max(h_info$counts) * 1.3
     
     par(bg = "#ede8de", mar = c(4, 4, 1, 1))
     hist(means,
-         col      = "#7c5cbf",
+         col      = adjustcolor("#7c5cbf", alpha.f = 0.6),
          border   = "#f5f0e8",
          main     = "",
          xlab     = "Bootstrap Mean",
          ylab     = "Count",
          col.lab  = "#6b6459",
          col.axis = "#6b6459",
-         breaks   = seq(x_min, x_max, by = bin_width),
-         xlim     = c(x_min, x_max),
+         breaks   = seq(0, isolate(input$true_average) * 2, by = bin_width),
+         xlim     = c(0, isolate(input$true_average) * 2),
          ylim     = c(0, y_max)
     )
-    segments(x0 = mean(means),                  y0 = 0, y1 = y_max, col = "#d4a017", lwd = 2, lty = 2)
-    segments(x0 = isolate(input$true_average),  y0 = 0, y1 = y_max, col = "#c0392b", lwd = 2, lty = 2)
-    segments(x0 = isolate(mean(sample_data())), y0 = 0, y1 = y_max, col = "#1b3a6b", lwd = 2, lty = 3)
+    segments(x0 = round(mean(means), 2),                  y0 = 0, y1 = y_max, col = "#E69F00", lwd = 2, lty = 2)
+    segments(x0 = round(isolate(input$true_average), 2),  y0 = 0, y1 = y_max, col = "#CC79A7", lwd = 2, lty = 3)
+    segments(x0 = round(isolate(mean(sample_data())), 2), y0 = 0, y1 = y_max, col = "#56B4E9", lwd = 2, lty = 4)
   }, bg = "#ede8de")
   
   output$sample_plot    <- candy_plot(sample_data, "Original Sample", animate = FALSE)
