@@ -37,7 +37,6 @@ ui <- fluidPage(
         color: #7c5cbf;
         margin-bottom: 20px;
         letter-spacing: 0.05em;
-        text-transform: uppercase;
       }
 
       .sidebar-controls {
@@ -54,7 +53,6 @@ ui <- fluidPage(
       .sidebar-controls label {
         color: #6b6459;
         font-size: 12px;
-        text-transform: uppercase;
         letter-spacing: 0.05em;
         margin-bottom: 6px;
         display: block;
@@ -173,7 +171,6 @@ ui <- fluidPage(
         font-weight: bold;
         color: #7c5cbf;
         letter-spacing: 0.04em;
-        text-transform: uppercase;
         border-bottom: 1px solid #d4cdbf;
         padding-bottom: 10px;
         margin-bottom: 16px;
@@ -231,7 +228,6 @@ ui <- fluidPage(
         margin-top: 0;
         color: #7c5cbf;
         font-size: 16px;
-        text-transform: uppercase;
         letter-spacing: 0.04em;
         border-bottom: 1px solid #d4cdbf;
         padding-bottom: 10px;
@@ -256,6 +252,7 @@ ui <- fluidPage(
       .info-close:hover {
         color: #2d2a24;
       }
+      
     "))
   ),
   
@@ -296,6 +293,18 @@ ui <- fluidPage(
       $('#bootstrap_btn').prop('disabled', true).css('opacity', '0.3');
       $('#bootstrap_1000_btn').prop('disabled', true).css('opacity', '0.3');
     });
+    $(document).on('change', '#toggle_clt', function() {
+      var cb = this;
+      var track = cb.parentNode.querySelector('.toggle-track');
+      var thumb = cb.parentNode.querySelector('.toggle-thumb');
+      if (cb.checked) {
+        track.style.backgroundColor = '#7c5cbf';
+        thumb.style.transform = 'translateX(16px)';
+      } else {
+        track.style.backgroundColor = '#d4cdbf';
+        thumb.style.transform = 'translateX(0)';
+      }
+    });
     $(document).on('click', '#info_btn', function() {
       $('#info_panel').toggleClass('open');
     });
@@ -327,8 +336,8 @@ ui <- fluidPage(
               sliderInput("sample_size", "Sample Size",
                           min = 10, max = 75, value = 30, step = 1
               ),
-              sliderInput("true_average", "Population Average",
-                          min = 0, max = 25, value = 10, step = 0.1
+              sliderInput("true_average", "Population Mean",
+                          min = 5, max = 25, value = 15, step = 0.1
               )
           ),
           
@@ -424,6 +433,7 @@ server <- function(input, output, session) {
   bootstrap_count         <- reactiveVal(0)
   animation_pending       <- reactiveVal(FALSE)
   bootstrap_display_count <- reactiveVal(0)
+  show_clt_curve           <- reactiveVal(FALSE)
   
   observeEvent(input$bootstrap_btn, {
     req(sample_data())
@@ -473,6 +483,10 @@ server <- function(input, output, session) {
     histogram_means(bootstrap_means())
     consolidated_active(TRUE)
   })
+  
+  observeEvent(input$toggle_clt, {
+    show_clt_curve(isTRUE(input$toggle_clt))
+  }, ignoreInit = TRUE)
   
   observeEvent(input$reset_btn, {
     bootstrap_means(c())
@@ -617,24 +631,9 @@ server <- function(input, output, session) {
                     lastOrig.style.filter      = 'none';
                     lastOrig.style.outline     = 'none';
                     lastOrig.style.borderRadius = '';
-                    lastOrig.style.opacity     = '0.35';
+                    lastOrig.style.opacity     = '1';
                   }
-                  // Add count badges
-                  var finalCounts = {};
-                  for (var k = 0; k < indices.length; k++) {
-                    finalCounts[indices[k]] = (finalCounts[indices[k]] || 0) + 1;
-                  }
-                  for (var origIdx in finalCounts) {
-                    var origEl = document.getElementById('carrot-orig-' + origIdx);
-                    if (origEl && finalCounts[origIdx] > 1) {
-                      origEl.style.position = 'relative';
-                      var badge = document.createElement('div');
-                      badge.className   = 'count-badge';
-                      badge.textContent = 'x' + finalCounts[origIdx];
-                      badge.style.cssText = 'position: absolute; top: 0; right: 0; background: #7c5cbf; color: white; font-size: 9px; font-weight: bold; border-radius: 8px; padding: 1px 4px; line-height: 1.4;';
-                      origEl.appendChild(badge);
-                    }
-                  }
+                  
                   var meanEl = document.getElementById('bootstrap-mean');
                   if (meanEl) meanEl.style.opacity = '1';
                   Shiny.setInputValue('animation_done', Math.random());
@@ -678,7 +677,7 @@ server <- function(input, output, session) {
                     prevOrig.style.filter      = 'none';
                     prevOrig.style.outline     = 'none';
                     prevOrig.style.borderRadius = '';
-                    prevOrig.style.opacity     = '0.35';
+                    prevOrig.style.opacity     = '1';
                   }
                 }
 
@@ -846,7 +845,40 @@ server <- function(input, output, session) {
       )
     } else {
       div(class = "section-panel",
-          h3("Bootstrap Distribution"),
+          tags$div(
+            style = "display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #d4cdbf; padding-bottom: 10px; margin-bottom: 16px;",
+            h3(style = "margin: 0; border: none; padding: 0;", "Bootstrap Distribution"),
+            if (bootstrap_active()) tags$label(
+              style = "display: flex; align-items: center; gap: 8px; font-size: 12px; color: #6b6459; cursor: pointer;",
+              tags$div(
+                style = "position: relative; width: 36px; height: 20px; flex-shrink: 0;",
+                tags$input(
+                  type  = "checkbox",
+                  id    = "toggle_clt",
+                  style = "opacity: 0; width: 0; height: 0; position: absolute;",
+                  checked = if (show_clt_curve()) NA else NULL
+                ),
+                tags$div(
+                  class = "toggle-track",
+                  style = paste0(
+                    "position: absolute; top: 0; left: 0; right: 0; bottom: 0;",
+                    "background-color: ", if (show_clt_curve()) "#7c5cbf" else "#d4cdbf", ";",
+                    "border-radius: 20px; transition: background 0.2s; cursor: pointer;"
+                  )
+                ),
+                tags$div(
+                  class = "toggle-thumb",
+                  style = paste0(
+                    "position: absolute; top: 3px; left: 3px;",
+                    "width: 14px; height: 14px; background: white;",
+                    "border-radius: 50%; transition: transform 0.2s; pointer-events: none;",
+                    "transform: ", if (show_clt_curve()) "translateX(16px)" else "translateX(0)", ";"
+                  )
+                )
+              ),
+              "Sampling Distribution"
+            )
+          ),
           tags$p(style = "color: #7c5cbf; font-size: 13px; margin-bottom: 12px;",
                  paste0(length(bootstrap_means()), " bootstrap samples")
           ),
@@ -858,7 +890,7 @@ server <- function(input, output, session) {
                 style = "display: flex; align-items: center; gap: 8px;",
                 tags$div(style = "width: 24px; border-top: 2px dashed #E69F00;"),
                 tags$span(style = "color: #6b6459;",
-                          paste0("Mean of Bootstrap Means: ", round(mean(histogram_means()), 3))
+                          paste0("Mean of Bootstrap Means: ", round(mean(histogram_means()), 2))
                 )
               ),
               tags$div(
@@ -872,7 +904,7 @@ server <- function(input, output, session) {
                 style = "display: flex; align-items: center; gap: 8px;",
                 tags$div(style = "width: 24px; border-top: 2px dashed #56B4E9;"),
                 tags$span(style = "color: #6b6459;",
-                          paste0("Sample Mean: ", round(mean(isolate(sample_data())), 3))
+                          paste0("Sample Mean: ", round(mean(isolate(sample_data())), 2))
                 )
               )
             )
@@ -888,27 +920,45 @@ server <- function(input, output, session) {
     all_markers <- c(means, mean(means), isolate(input$true_average), isolate(mean(sample_data())))
     x_min     <- min(means) - 1
     x_max     <- max(means) + 1
-    bin_width <- 0.25 # (x_max - x_min) / (isolate(input$true_average) * 2)
-    
-    h_info <- hist(means, plot = FALSE, breaks = seq(x_min, x_max, by = bin_width))
-    y_max  <- max(h_info$counts) * 1.3
+    samp_min  <- floor(min(isolate(sample_data())))
+    samp_max  <- ceiling(max(isolate(sample_data())))
+    bin_width <- (samp_max - samp_min) / 40
+
+    h_info <- hist(means, plot = FALSE, breaks = seq(samp_min, samp_max, by = bin_width))
+    y_max  <- max(h_info$density) * 1.3
     
     par(bg = "#ede8de", mar = c(4, 4, 1, 1))
     hist(means,
-         col      = adjustcolor("#7c5cbf", alpha.f = 0.6),
+         col      = adjustcolor("#7c5cbf", alpha.f = 0.2),
          border   = "#f5f0e8",
          main     = "",
          xlab     = "Bootstrap Mean",
-         ylab     = "Count",
+         ylab     = "Frequency",
          col.lab  = "#6b6459",
          col.axis = "#6b6459",
-         breaks   = seq(0, isolate(input$true_average) * 2, by = bin_width),
-         xlim     = c(0, isolate(input$true_average) * 2),
-         ylim     = c(0, y_max)
+         xaxt = 'n',
+         breaks   = seq(samp_min, samp_max, by = bin_width),
+         xlim     = c(samp_min, samp_max),
+         freq     = FALSE
     )
-    segments(x0 = round(mean(means), 2),                  y0 = 0, y1 = y_max, col = "#E69F00", lwd = 2, lty = 2)
+    segments(x0 = round(mean(means), 2),                  y0 = 0, y1 = y_max, col = "#E69F00", lwd = 6, lty = 2)
     segments(x0 = round(isolate(input$true_average), 2),  y0 = 0, y1 = y_max, col = "#CC79A7", lwd = 2, lty = 3)
     segments(x0 = round(isolate(mean(sample_data())), 2), y0 = 0, y1 = y_max, col = "#56B4E9", lwd = 2, lty = 4)
+    true_mean <- isolate(input$true_average)
+    true_max  <- 2 * true_mean
+    n_samp    <- length(isolate(sample_data()))
+    clt_sd    <- (true_max / sqrt(12)) / sqrt(n_samp)
+    x_seq     <- seq(floor(min(isolate(sample_data()))), ceiling(max(isolate(sample_data()))), length.out = 300)
+    if (show_clt_curve()) {
+      lines(x_seq, dnorm(x_seq, mean = true_mean, sd = clt_sd),
+            col = adjustcolor("#2d2a24", alpha.f = 0.5), lwd = 2, lty = 1)
+    }
+    x_tick_min <- floor(min(isolate(sample_data())))
+    x_tick_max <- ceiling(max(isolate(sample_data())))
+    tick_step  <- max(1, round((samp_max - samp_min) / 10))
+    tick_at    <- pretty(seq(samp_min, samp_max, by = tick_step), n = 10)
+    axis(1, at = seq(samp_min, samp_max, by = 1), labels = FALSE, tck = -0.02, col = "#6b6459")
+    axis(1, at = tick_at, labels = TRUE, tck = -0.04, col = "#6b6459", col.axis = "#6b6459")
   }, bg = "#ede8de")
   
   output$sample_plot    <- candy_plot(sample_data, "Original Sample", animate = FALSE)
