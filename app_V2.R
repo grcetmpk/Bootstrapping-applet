@@ -3,7 +3,7 @@ library(shiny)
 ui <- fluidPage(
   tags$head(
     tags$style(HTML("
-      /* Base styles */
+      /* Base styles. Set colours, font, etc. HTML overrides custom CSS.*/
       body {
         background-color: #f5f0e8;
         color: #2d2a24;
@@ -11,43 +11,47 @@ ui <- fluidPage(
         margin: 0;
       }
 
-      /* App wrapper */
+      /* App wrapper. Orients sidebar left and main right */
       .app-wrapper {
         display: flex;
         min-height: 100vh;
       }
 
-      /* Sidebar */
+      /* Sidebar. Sets the sidebar look (override base). Padding, height make it span full 
+      column. align-self makes it distinct from main. position keeps it in view, no scroll.*/
       .sidebar {
         width: 250px;
         min-width: 200px;
         background-color: #ede8de;
         border-right: 1px solid #d4cdbf;
-        padding: 24px 16px;
-        display: block;
+        padding: 12px 16px;
+        display: flex;
+        flex-direction: column;
         position: sticky;
         top: 0;
         height: 100vh;
         align-self: flex-start;
+        overflow-y: auto;
       }
 
+      /* Styles the 'Settings' font only*/
       .sidebar-title {
         font-size: 18px;
         font-weight: bold;
         color: #7c5cbf;
-        margin-bottom: 20px;
+        margin-bottom: 2px;
         letter-spacing: 0.05em;
       }
 
+      /* These control how the sidebar sliders look  */
       .sidebar-controls {
         padding: 8px 4px;
-        margin-bottom: 8px;
         width: 100%;
         display: block;
       }
 
       .sidebar-controls .form-group {
-        margin-bottom: 16px;
+        margin-bottom: 0px;
       }
 
       .sidebar-controls label {
@@ -58,6 +62,7 @@ ui <- fluidPage(
         display: block;
       }
 
+      /*  control the colour of slider itself */
       .sidebar-controls .irs--shiny .irs-bar,
       .sidebar-controls .irs--shiny .irs-single {
         background: #7c5cbf;
@@ -67,68 +72,50 @@ ui <- fluidPage(
       .sidebar-controls .irs--shiny .irs-handle {
         border-color: #7c5cbf;
       }
-
+      
+      /*  Line to divide parts of sidebar */
       .sidebar-divider {
         border-top: 1px solid #d4cdbf;
         margin: 8px 0 16px 0;
       }
       
+      /* Hides tick marks below slider  */
       .irs-grid {
         display: none !important;
       }
       
-
-      #sample_btn,
-      #sample_btn:focus,
-      #sample_btn:active,
-      #sample_btn:focus-visible,
-      #bootstrap_btn,
-      #bootstrap_btn:focus,
-      #bootstrap_btn:active,
-      #bootstrap_btn:focus-visible {
+      #sample_btn, #bootstrap_btn, #bootstrap_1000_btn,
+      #sample_btn:focus, #sample_btn:active, #sample_btn:focus-visible,
+      #bootstrap_btn:focus, #bootstrap_btn:active, #bootstrap_btn:focus-visible,
+      #bootstrap_1000_btn:focus, #bootstrap_1000_btn:active, #bootstrap_1000_btn:focus-visible {
         outline: none !important;
         box-shadow: none !important;
         color: #7c5cbf !important;
         filter: none !important;
       }
-
-
-      #sample_btn:disabled,
-      #sample_btn[disabled],
-      #bootstrap_btn:disabled,
-      #bootstrap_btn[disabled],
-      #bootstrap_1000_btn:disabled,
-      #bootstrap_1000_btn[disabled] {
-        opacity: 0.3 !important;
-        cursor: not-allowed !important;
-      }
-
-      #reset_btn,
-      #reset_btn:focus,
-      #reset_btn:active,
-      #reset_btn:focus-visible {
+      
+      #reset_btn, #reset_btn:focus, #reset_btn:active, #reset_btn:focus-visible {
         outline: none !important;
         box-shadow: none !important;
         color: #c0392b !important;
         filter: none !important;
       }
-
-      #bootstrap_1000_btn,
-      #bootstrap_1000_btn:focus,
-      #bootstrap_1000_btn:active,
-      #bootstrap_1000_btn:focus-visible {
-        outline: none !important;
-        box-shadow: none !important;
-        color: #7c5cbf !important;
-        filter: none !important;
+      
+      #sample_btn:disabled, #sample_btn[disabled],
+      #bootstrap_btn:disabled, #bootstrap_btn[disabled],
+      #bootstrap_1000_btn:disabled, #bootstrap_1000_btn[disabled] {
+        opacity: 0.3 !important;
+        cursor: not-allowed !important;
       }
 
+      /*  control how action buttons look. cursor changes pointer to hand when hover  */
       .sidebar-item {
         padding: 10px 14px;
         border-radius: 6px;
         cursor: pointer;
         color: #6b6459;
         font-size: 14px;
+        font-weight: bold;
         transition: background 0.2s, color 0.2s;
       }
 
@@ -137,13 +124,7 @@ ui <- fluidPage(
         color: #2d2a24;
       }
 
-      .sidebar-item.active {
-        background-color: #d4cdbf;
-        color: #7c5cbf;
-        font-weight: bold;
-      }
-
-      /* Main content */
+      /* Main content. Sets main design of main panel. */
       .main-content {
         flex: 1;
         padding: 24px;
@@ -157,7 +138,8 @@ ui <- fluidPage(
         flex-direction: column;
         gap: 20px;
       }
-
+      
+      /*  Styles the panel, heading and paragraph of the three blocks.  */
       .section-panel {
         background-color: #ede8de;
         border: 1px solid #d4cdbf;
@@ -190,17 +172,8 @@ ui <- fluidPage(
         margin-bottom: 4px;
       }
 
-      .page-subtitle {
-        color: #6b6459;
-        font-size: 13px;
-        margin-bottom: 4px;
-      }
-
-      .sidebar .radio-inline {
-        color: #6b6459;
-        font-size: 13px;
-      }
-      
+      /*  controls how info panel looks in closed, open, forms. Z-index forces it 
+      to render above other content. top, transform, left set it at centre. */
       .info-panel {
         position: fixed;
         top: 50%;
@@ -257,10 +230,12 @@ ui <- fluidPage(
   ),
   
   # Global JS: animation speed var + helpers
+  # anything with # is pointing at a tag somewhere in script. function params are passed from action.
   tags$script(HTML("
-    // Global animation speed — updated live by Shiny
+    // Global (through window.) animation speed — updated live by Shiny
     window.bootstrapAnimDelay = 1000;
 
+    // listens for radio button click and changes animation speed
     Shiny.addCustomMessageHandler('setAnimSpeed', function(val) {
       window.bootstrapAnimDelay = parseInt(val);
     });
@@ -268,15 +243,19 @@ ui <- fluidPage(
     // Global cancel token: increment to cancel any running animation
     window.animGeneration = 0;
 
-    $(document).on('shiny:busy shiny:idle', function() {
-      $('#sample_btn').css('opacity', '1');
+    //Checks and resets buttons if idle (nothing pressed/ongoing)
+    $(document).on('shiny:idle', function() {
+      if (!$('#sample_btn').prop('disabled')) $('#sample_btn').css('opacity', '1');
       if (!$('#bootstrap_btn').prop('disabled')) $('#bootstrap_btn').css('opacity', '1');
       if (!$('#bootstrap_1000_btn').prop('disabled')) $('#bootstrap_1000_btn').css('opacity', '1');
     });
+    //Fires when app first opens to immediately disable bootstrpa buttons
     $(document).on('shiny:connected', function() {
       $('#bootstrap_btn').prop('disabled', true).css('opacity', '0.3');
       $('#bootstrap_1000_btn').prop('disabled', true).css('opacity', '0.3');
     });
+    //On clicks disable curretn animation to what is just clicked.
+    //enables and disables buttons as needed.
     $(document).on('click', '#sample_btn', function() {
       window.animGeneration++;
       $('#sample_btn').prop('disabled', true).css('opacity', '0.3');      
@@ -293,6 +272,7 @@ ui <- fluidPage(
       $('#bootstrap_btn').prop('disabled', true).css('opacity', '0.3');
       $('#bootstrap_1000_btn').prop('disabled', true).css('opacity', '0.3');
     });
+    //Controls the toggle for sampling distribution since its custom. Change colour and position.
     $(document).on('change', '#toggle_clt', function() {
       var cb = this;
       var track = cb.parentNode.querySelector('.toggle-track');
@@ -311,6 +291,7 @@ ui <- fluidPage(
     $(document).on('click', '#info_close', function() {
       $('#info_panel').removeClass('open');
     });
+    //Moves the open panel live as its being dragged
     $(document).on('mousedown', '#info_panel h3', function(e) {
       var panel = document.getElementById('info_panel');
       var startX = e.clientX - panel.getBoundingClientRect().left;
@@ -325,72 +306,128 @@ ui <- fluidPage(
       }
       $(document).on('mousemove', onMove).on('mouseup', onUp);
     });
+    $(document).on('click', '#tutorial_btn', function() {
+      $('#tutorial_panel').toggleClass('open');
+    });
+    $(document).on('click', '#tutorial_close', function() {
+      $('#tutorial_panel').removeClass('open');
+    });
+    $(document).on('mousedown', '#tutorial_panel h3', function(e) {
+      var panel = document.getElementById('tutorial_panel');
+      var startX = e.clientX - panel.getBoundingClientRect().left;
+      var startY = e.clientY - panel.getBoundingClientRect().top;
+      panel.style.transform = 'none';
+      function onMove(e) {
+        panel.style.left = (e.clientX - startX) + 'px';
+        panel.style.top  = (e.clientY - startY) + 'px';
+      }
+      function onUp() {
+        $(document).off('mousemove', onMove).off('mouseup', onUp);
+      }
+      $(document).on('mousemove', onMove).on('mouseup', onUp);
+    });
   ")),
   
+  # this is all the visible UI parts, in both sidebar and main panel.
+  # class links to CSS above and style gives additional CSS. 
+  # For button, the first var is the inputID, second is label
   div(class = "app-wrapper",
       
       div(class = "sidebar",
           div(class = "sidebar-title", "Settings"),
-          
           div(class = "sidebar-controls",
               sliderInput("sample_size", "Sample Size",
-                          min = 10, max = 75, value = 30, step = 1
-              ),
+                          min = 10, max = 75, value = 30, step = 1),
               sliderInput("true_average", "Population Mean",
-                          min = 5, max = 25, value = 15, step = 0.1
-              )
+                          min = 5, max = 25, value = 15, step = 0.1)
           ),
-          
-          tags$div(style = "clear: both;"),
           div(class = "sidebar-divider"),
-          
           actionButton("sample_btn", "Sample Carrots",
                        class = "sidebar-item active",
                        style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal; margin-bottom: 8px;"
-          ),
-          actionButton("bootstrap_btn", "Generate 1 Bootstrap Sample of Carrots",
+          ), actionButton("bootstrap_btn", "Generate 1 Bootstrap Sample",
                        class = "sidebar-item active",
                        style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal; margin-bottom: 8px;"
-          ),
-          actionButton("bootstrap_1000_btn", "Generate 1000 Bootstrap Samples",
+          ), actionButton("bootstrap_1000_btn", "Generate 1000 Bootstrap Samples",
                        class = "sidebar-item active",
                        style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal; margin-bottom: 8px;"
-          ),
-          actionButton("reset_btn", "Reset",
+          ), actionButton("reset_btn", "Reset",
                        class = "sidebar-item",
                        style = "width: 100%; text-align: left; background-color: #f5e6e6 !important; border: 1px solid #c0392b !important; white-space: normal; margin-bottom: 8px; color: #c0392b !important;"
           ),
           div(class = "sidebar-divider"),
           tags$div(
-            style = "padding: 4px;",
+            style = "padding: 0px;",
             tags$label(
               style = "color: #6b6459; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;",
-              "Animation Speed"
-            ),
+              "Animation Speed"),
             radioButtons("anim_speed", label = NULL,
                          choices = list("1x" = 1000, "2x" = 400, "5x" = 200),
                          selected = 1000,
-                         inline = TRUE
-            )
+                         inline = TRUE)
+          ),
+          div(class = "sidebar-divider"),
+          tags$div(
+            style = "padding: 0px;",
+            tags$label(
+              style = "color: #6b6459; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;",
+              "Estimator"),
+            selectInput("estimator", label = NULL,
+                        choices = list("Mean" = "mean", "Median" = "median", "Minimum" = "minimum"),
+                        selected = "mean")
           ),
           tags$div(
-            style = "position: absolute; bottom: 24px; left: 16px; right: 16px;",
+            #style = "position: absolute; bottom: 12px; left: 16px; right: 16px;",
+            style = "margin-top: auto; padding-top: 16px;",
             tags$button(
-              id = "info_btn",
-              "About Bootstrap Sampling",
-              style = "width: 100%; padding: 10px 14px; border-radius: 6px; background-color: #1b3a6b; color: #ffffff; border: 1px solid #1b3a6b; font-size: 13px; font-family: Georgia, serif; cursor: pointer; text-align: left;"
+              id = "tutorial_btn", "Tutorial",
+              style = "width: 100%; padding: 6px 10px; border-radius: 6px; background-color: #1b3a6b; color: #ffffff; border: 1px solid #1b3a6b; font-size: 12px; font-family: Georgia, serif; cursor: pointer; text-align: left; margin-top: 4px;margin-bottom: 4px;"
+            ),
+            tags$button(
+              id = "info_btn", "About Bootstrap Sampling",
+              style = "width: 100%; padding: 6px 10px; border-radius: 6px; background-color: #1b3a6b; color: #ffffff; border: 1px solid #1b3a6b; font-size: 12px; font-family: Georgia, serif; cursor: pointer; text-align: left;"
             )
           )
       ),
       
       div(class = "main-content",
           div(class = "page-title", "Bootstrap Demonstration"),
-          
           div(class = "sections-container",
               uiOutput("section1_ui"),
               uiOutput("section2_ui"),
               uiOutput("section3_ui")
+          ),
+          tags$p(
+            style = "color: #6b6459; font-size: 11px; margin-top: 4px;",
+            "Developed by Justin Zhang and Grace Tompkins at the ",
+            tags$a("Click here for GitHub Repo",
+                   href = "https://github.com/grcetmpk/Bootstrapping-applet.git",
+                   target = "_blank",  #opens new tab
+                   style = "color: #7c5cbf;")
           )
+      ),
+      tags$div(
+        id = "tutorial_panel",
+        class = "info-panel",
+        tags$span(class = "info-close", id = "tutorial_close", HTML("&times;")),
+        h3("Tutorial"),
+        tags$p('Consider a population of carrots in the garden! A gardener is curious about the average length of their carrots (measured in centimeters). The gardener will only have access to a random sample of carrots to examine how their carrots are growing.'),
+        tags$p('To obtain a random sample of carrots:'),
+        #these blocks let us control the list, and push it in (padding left), and line break after
+        tags$ul(
+          style = "color: #6b6459; font-size: 13px; line-height: 1.7; padding-left: 32px; margin: 0 0 20px 0;",
+          tags$li('Control the sample size (the number of carrots you will randomly sample from the population) using the "Sample Size" slider.'),
+          tags$li('Control the average length of carrots in the entire population by increasing or decreasing the "Population Mean" slider.'),
+          tags$li('Press the "Sample Carrots" (once) to get a random sample of carrots. This is the sample you will bootstrap from.')
+        ),
+        tags$p('To perform bootstrapping:'),
+        tags$ul(
+          style = "color: #6b6459; font-size: 13px; line-height: 1.7; padding-left: 32px; margin: 0 0 20px 0;",
+          tags$li('Press the "Generate 1 Bootstrap Sample" button to view the resampling process for one bootstrap sample. Here, carrots will be sampled with replacement from the sample. You can continue to press this button to bootstrap many times individually.'),
+          tags$li('Alternatively, press the "Generate 1000 Bootstrap Samples" to generate 1000 bootstrap samples simultaneously.')
+        ),
+        tags$p('As you perform bootstrapping, the bootstrapping distribution will be plotted at the bottom of the app. Compare this to the sampling distribution using the "Sampling Distribution" toggle on the plot.'),
+        tags$p('To learn more about bootstrap sampling, press the "About Bootstrap Sampling" button on the bottom lefthand side of the application.')
       ),
       tags$div(
         id = "info_panel",
@@ -407,56 +444,65 @@ ui <- fluidPage(
 
 server <- function(input, output, session) {
   
-  # Push anim_speed to JS whenever it changes
+  # Push anim_speed to JS whenever it changes, set start speed
   observeEvent(input$anim_speed, {
     session$sendCustomMessage("setAnimSpeed", input$anim_speed)
   }, ignoreInit = FALSE)
   
+  #samples data when button pressed
   sample_data <- eventReactive(input$sample_btn, {
     runif(n = isolate(input$sample_size), 0, 2 * isolate(input$true_average))
   })
   
-  bootstrap_data <- eventReactive(input$bootstrap_btn, {
-    req(sample_data())
-    indices <- sample(seq_along(sample_data()), size = length(sample_data()), replace = TRUE)
-    list(values = sample_data()[indices], indices = indices)
+  #list of reactive values that trigger events
+  current_estimator       <- reactiveVal("mean") #current chosen estimator
+  bootstrap_samples       <- reactiveVal(list()) #the raw samples
+  bootstrap_means         <- reactiveVal(c()) #for EBD
+  bootstrap_active        <- reactiveVal(FALSE) #whether sec3 shows
+  single_bootstrap_active <- reactiveVal(FALSE) #whether sec2 shows
+  last_bootstrap_indices  <- reactiveVal(NULL)  #most recent bootstrap for animation
+  sample_active           <- reactiveVal(FALSE) #whether sec1 shows
+  consolidated_active     <- reactiveVal(FALSE) #switch between animation and final view
+  animation_pending       <- reactiveVal(FALSE)  #blocks EBD from updating until sample
+  bootstrap_display_count <- reactiveVal(0)  #total samples drawn, displayed sec2,3
+  show_clt_curve           <- reactiveVal(FALSE)  #whether to hyperimpose curve
+  
+  computed_means <- reactive({
+    req(length(bootstrap_means()) > 0)
+    est <- current_estimator()
+    fn <- switch(est,
+                 "mean"    = mean,
+                 "median"  = median,
+                 "minimum" = min
+    )
+    sapply(bootstrap_samples()[seq_along(bootstrap_means())], fn)
   })
   
-  bootstrap_means         <- reactiveVal(c())
-  bootstrap_active        <- reactiveVal(FALSE)
-  bootstrap_current_mean  <- reactiveVal(NULL)
-  histogram_means         <- reactiveVal(c())
-  single_bootstrap_active <- reactiveVal(FALSE)
-  last_bootstrap_indices  <- reactiveVal(NULL)
-  sample_active           <- reactiveVal(FALSE)
-  consolidated_active     <- reactiveVal(FALSE)
-  bootstrap_count         <- reactiveVal(0)
-  animation_pending       <- reactiveVal(FALSE)
-  bootstrap_display_count <- reactiveVal(0)
-  show_clt_curve           <- reactiveVal(FALSE)
-  
+  #on bootstrap sample click
   observeEvent(input$bootstrap_btn, {
     req(sample_data())
     indices  <- sample(seq_along(sample_data()), size = length(sample_data()), replace = TRUE)
+    bootstrap_samples(c(bootstrap_samples(), list(sample_data()[indices])))
     new_mean <- mean(sample_data()[indices])
-    bootstrap_current_mean(round(new_mean, 3))
     bootstrap_active(TRUE)
     last_bootstrap_indices(list(values = sample_data()[indices], indices = indices))
     single_bootstrap_active(TRUE)
     consolidated_active(FALSE)
-    session$userData$pending_mean  <- new_mean
+    session$userData$pending_mean  <- new_mean #temp stores data to wait for animation
     session$userData$pending_means <- NULL
     animation_pending(TRUE)
     bootstrap_display_count(bootstrap_display_count() + 1)
   }, ignoreInit = TRUE)
   
+  #on generate 1000 samples click
   observeEvent(input$bootstrap_1000_btn, {
     req(sample_data())
     new_means <- replicate(1000, {
       mean(sample(sample_data(), size = length(sample_data()), replace = TRUE))
     })
+    all_samples <- replicate(1000, sample(sample_data(), size = length(sample_data()), replace = TRUE), simplify = FALSE)
+    bootstrap_samples(c(bootstrap_samples(), all_samples))
     last_indices <- sample(seq_along(sample_data()), size = length(sample_data()), replace = TRUE)
-    bootstrap_current_mean(round(mean(sample_data()[last_indices]), 3))
     bootstrap_active(TRUE)
     last_bootstrap_indices(list(values = sample_data()[last_indices], indices = last_indices))
     single_bootstrap_active(TRUE)
@@ -467,6 +513,7 @@ server <- function(input, output, session) {
     bootstrap_display_count(bootstrap_display_count() + 1000)
   }, ignoreInit = TRUE)
   
+  #when the JS sends info that animation done. update EBD's
   observeEvent(input$animation_done, {
     if (!animation_pending()) return()
     animation_pending(FALSE)
@@ -479,20 +526,21 @@ server <- function(input, output, session) {
       bootstrap_means(c(bootstrap_means(), session$userData$pending_means))
       session$userData$pending_means <- NULL
     }
-    bootstrap_count(length(bootstrap_means()))
-    histogram_means(bootstrap_means())
+    # stored samples available via bootstrap_samples() whenever needed
+    bootstrap_means(bootstrap_means())
     consolidated_active(TRUE)
   })
   
+  #when sampling dist button toggled
   observeEvent(input$toggle_clt, {
     show_clt_curve(isTRUE(input$toggle_clt))
   }, ignoreInit = TRUE)
   
+  #to reset everythin
   observeEvent(input$reset_btn, {
+    bootstrap_samples(list())
     bootstrap_means(c())
     bootstrap_active(FALSE)
-    bootstrap_current_mean(NULL)
-    histogram_means(c())
     single_bootstrap_active(FALSE)
     last_bootstrap_indices(NULL)
     sample_active(FALSE)
@@ -501,11 +549,11 @@ server <- function(input, output, session) {
     bootstrap_display_count(0)
   }, ignoreInit = TRUE)
   
+  #when sample taken, resets everything
   observeEvent(input$sample_btn, {
+    bootstrap_samples(list())
     bootstrap_means(c())
     bootstrap_active(FALSE)
-    bootstrap_current_mean(NULL)
-    histogram_means(c())
     single_bootstrap_active(FALSE)
     last_bootstrap_indices(NULL)
     sample_active(TRUE)
@@ -514,53 +562,25 @@ server <- function(input, output, session) {
     bootstrap_display_count(0)
   }, ignoreInit = TRUE)
   
-  candy_plot <- function(heights, title, animate = FALSE) {
-    renderUI({
-      if (animate) {
-        req(single_bootstrap_active())
-        req(!is.null(heights()))
-      }
-      req(heights())
-      
-      h_data <- if (animate) heights()$values else heights()
-      idx    <- if (animate) heights()$indices else NULL
-      n      <- length(h_data)
-      
-      max_val <- 2 * isolate(input$true_average)
-      max_px  <- 50
-      
-      carrot_divs <- lapply(seq_along(h_data), function(i) {
-        h  <- h_data[i]
-        px <- max(12, round((h / max_val) * max_px))
+  observeEvent(input$estimator, {
+    current_estimator(input$estimator)
+  })
+  
+  carrot_grid <- function(grid_id, carrot_divs) {
+    tagList(
+      tags$div(
+        id = paste0(grid_id, "-wrapper"),
+        style = "width: 100%; overflow: hidden;",
         tags$div(
-          id = if (animate) paste0("carrot-boot-", i) else paste0("carrot-orig-", i),
-          style = paste0(
-            "display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;",
-            if (animate) " display: none;" else " transition: filter 0.1s;"
-          ),
-          tags$div(
-            style = paste0("font-size: ", px, "px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));"),
-            "🥕"
-          ),
-          tags$div(
-            style = "font-size: 11px; font-weight: bold; color: #2d2a24;",
-            round(h, 2)
-          )
+          id = grid_id,
+          style = "display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; padding: 8px 0; transform-origin: top left;",
+          carrot_divs
         )
-      })
-      
-      grid_id <- if (animate) "boot-grid" else "orig-grid"
-      tagList(
-        tags$div(
-          id = paste0(grid_id, "-wrapper"),
-          style = "width: 100%; overflow: hidden;",
-          tags$div(
-            id = grid_id,
-            style = "display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; padding: 8px 0; transform-origin: top left;",
-            carrot_divs
-          )
-        ),
-        tags$script(HTML(sprintf("
+      ),
+      #this function scales down the grid to make sure carrots dont overflow
+      #sprintf inserts grid_id (here) where %s placeholder is
+      #grid is carrots, wrapper is panel, so rescale if carrot total width too wide
+      tags$script(HTML(sprintf("
           (function() {
             var gridId = '%s';
             var wrapperId = '%s-wrapper';
@@ -582,7 +602,58 @@ server <- function(input, output, session) {
             setTimeout(scaleGrid, 300);
             window.addEventListener('resize', scaleGrid);
           })();
-        ", grid_id, grid_id))),
+        ", grid_id, grid_id)))
+    )
+  }
+  
+  candy_plot <- function(heights, animate = FALSE) {
+    renderUI({ 
+      #this return R shiny object (in this case a plot)
+      #req requires the reactives to be true otherwise wont run
+      if (animate) { 
+        req(single_bootstrap_active())
+        req(!is.null(heights()))
+      }
+      req(heights())
+      
+      #obtain the current (bootstrap) sample data
+      h_data <- if (animate) heights()$values else heights()
+      idx    <- if (animate) heights()$indices else NULL
+      n      <- length(h_data)
+      
+      max_val <- 2 * isolate(input$true_average)
+      max_px  <- 50 #max font size
+      
+      #loops over each carrot and builds the HTML output (carrot of some size and label)
+      carrot_divs <- lapply(seq_along(h_data), function(i) {
+        h  <- h_data[i]
+        px <- max(12, round((h / max_val) * max_px))
+        tags$div(
+          #id tracks how when its displayed later
+          id = if (animate) paste0("carrot-boot-", i) else paste0("carrot-orig-", i),
+          style = paste0(
+            "display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;",
+            if (animate) " display: none;" else " transition: filter 0.1s;"
+          ),
+          tags$div(
+            # use the emoji
+            style = paste0("font-size: ", px, "px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));"),
+            "🥕" 
+          ),
+          tags$div(
+            #label underneath
+            style = "font-size: 11px; font-weight: bold; color: #2d2a24;",
+            round(h, 2)
+          )
+        )
+      })
+      
+      #tells the plot output which grid is being changed (sample or bootstrap)
+      grid_id <- if (animate) "boot-grid" else "orig-grid"
+      #the return HTML object
+      tagList(
+        carrot_grid(grid_id, carrot_divs),
+        #this HTML block governs the animation display
         if (animate) {
           indices_js  <- paste0("[", paste(idx, collapse = ","), "]")
           orig_count  <- length(sample_data())
@@ -594,15 +665,17 @@ server <- function(input, output, session) {
               // Capture the generation at the moment this animation starts.
               // If animGeneration changes (new button press), we stop.
               var myGen = ++window.animGeneration;
+              //counts and firstPos are dicts
               var counts = {};
               
-              // Build map of origIdx -> first i (1-based) where it appears
+              // Build map of origIdx -> first i (1-based) where it appears, for the ticks
               var firstPos = {};
               for (var k = 0; k < indices.length; k++) {
                 var oi = indices[k];
                 if (!(oi in firstPos)) firstPos[oi] = k + 1;
               }
-
+  
+              // resets the sample block carrots to original looks from prev iteration
               function resetOrigCarrots() {
                 for (var j = 1; j <= origCount; j++) {
                   var orig = document.getElementById('carrot-orig-' + j);
@@ -617,42 +690,42 @@ server <- function(input, output, session) {
                 }
               }
               
+              // recursive function to reveal each carrot
               function revealCarrot(i) {
-                // Abort if a newer animation has started
+                // Abort if a newer animation has started, tracked above
                 if (window.animGeneration !== myGen) {
                   resetOrigCarrots();
                   return;
                 }
 
                 if (i > n) {
-                  // Animation finished — restore last highlighted orig
-                  var lastOrig = document.getElementById('carrot-orig-' + indices[n-1]);
-                  if (lastOrig) {
-                    lastOrig.style.filter      = 'none';
-                    lastOrig.style.outline     = 'none';
-                    lastOrig.style.borderRadius = '';
-                    lastOrig.style.opacity     = '1';
-                  }
+                  // Animation finished (controlled by n - speed) — restore last highlighted orig
+                  resetOrigCarrots()
                   
-                  var meanEl = document.getElementById('bootstrap-mean');
+                  var meanEl = document.getElementById('bootstrap-mean'); //now display mean
                   if (meanEl) meanEl.style.opacity = '1';
-                  Shiny.setInputValue('animation_done', Math.random());
+                  //trick to force R to fire the observeEvent, because it doesnt fot duplicates, which random will never be
+                  Shiny.setInputValue('animation_done', Math.random()); 
                   return;
                 }
 
+                //get curretn carrot from dict and increment count
                 var origIdx = indices[i - 1];
-
                 counts[origIdx] = (counts[origIdx] || 0) + 1;
                 var cnt = counts[origIdx];
+                //ensures carrot exists
                 var boot = document.getElementById('carrot-boot-' + i);
                 if (!boot) return;
 
+                // triple equals  ensures type and value match. Makes carrot visible.
                 if (cnt === 1) { boot.style.display = 'flex'; boot.style.opacity = '1'; }                                
 
                 // On repeat draws, update badge on the FIRST occurrence of this origIdx
+                // i.e. dont animate this carrot but just toggle the badge on first occurence. firstSlot is the ind and is checked to be non null
                 var firstSlot = document.getElementById('carrot-boot-' + firstPos[origIdx]);
                 if (cnt > 1 && firstSlot) {
                   var badge = firstSlot.querySelector('.count-badge');
+                  // make badge display object if not already there
                   if (!badge) {
                     badge = document.createElement('div');
                     badge.className = 'count-badge';
@@ -660,6 +733,7 @@ server <- function(input, output, session) {
                     firstSlot.style.position = 'relative';
                     firstSlot.appendChild(badge);
                   }
+                  // output new tick with transition lag
                   badge.textContent = 'x' + cnt;
                   badge.style.transition = 'none';
                   badge.style.transform = 'scale(1.5)';
@@ -669,8 +743,7 @@ server <- function(input, output, session) {
                   }, 30, badge);
                 }
 
-
-                // Un-highlight previous orig
+                // Un-highlight previous orig in sample 
                 if (i > 1) {
                   var prevOrig = document.getElementById('carrot-orig-' + indices[i-2]);
                   if (prevOrig) {
@@ -681,7 +754,7 @@ server <- function(input, output, session) {
                   }
                 }
 
-                // Highlight current orig
+                // Highlight current orig in sample
                 var origEl = document.getElementById('carrot-orig-' + indices[i-1]);
                 if (origEl) {
                   origEl.style.opacity      = '1';
@@ -690,7 +763,8 @@ server <- function(input, output, session) {
                   origEl.style.borderRadius = '6px';
                 }
 
-                // Use live global speed; animate first 10 steps, then go instant
+                // Use live global speed; animate first n steps, then go instant, where n based on time, 10 * speed, with corresponding delays for total 10sec
+                // Delay says that after first n, instant show rest Then we iterate after delay
                 var animSteps = window.bootstrapAnimDelay >= 1000 ? 10 : window.bootstrapAnimDelay >= 400 ? 20 : 50;
                 var delay = (i <= animSteps) ? window.bootstrapAnimDelay : 0;
                 setTimeout(function() { revealCarrot(i + 1); }, delay);
@@ -709,6 +783,7 @@ server <- function(input, output, session) {
     })
   }
   
+  # returns what to put as text in the 2nd panel 
   ordinal <- function(n) {
     suffix <- if (n %% 100 %in% 11:13) "th"
     else if (n %% 10 == 1) "st"
@@ -718,6 +793,7 @@ server <- function(input, output, session) {
     paste0(n, suffix)
   }
   
+  # for the 1st panel. if not pressed (active), default text, otherwise fire off uiOutput
   output$section1_ui <- renderUI({
     if (!sample_active()) {
       div(class = "section-panel",
@@ -725,11 +801,13 @@ server <- function(input, output, session) {
           p("Press 'Sample Carrots' to generate a sample.")
       )
     } else {
-      m <- round(mean(sample_data()), 2)
+      #switch ensures we use the right estimator 
+      fn <- switch(current_estimator(), "mean" = mean, "median" = median, "minimum" = min)
+      m <- round(fn(sample_data()), 2)
       div(class = "section-panel",
           h3("Sample of Carrot Lengths"),
           tags$p(style = "color: #7c5cbf; font-size: 12px; margin-bottom: 12px;",
-                 paste0("Sample mean: ", m)
+                 paste0("Sample ", tools::toTitleCase(current_estimator()), ": ", m)
           ),
           tags$p(style = "color: #7c5cbf; font-size: 12px; margin-bottom: 12px;",
                  paste0("Sample size: ", length(sample_data()))
@@ -739,14 +817,16 @@ server <- function(input, output, session) {
     }
   })
   
+  # for 2nd panel, same idea, fires off either consolidated (end) or bootstrap (animation)
   output$section2_ui <- renderUI({
     if (!single_bootstrap_active()) {
       div(class = "section-panel",
           h3("Bootstrap Sample"),
-          p("Press 'Generate 1 Bootstrap Sample of Carrots' to sample with replacement from the original.")
+          p("Press 'Generate 1 Bootstrap Sample' to sample with replacement from the original.")
       )
     } else {
-      m <- round(bootstrap_current_mean(), 2)
+      fn <- switch(current_estimator(), "mean" = mean, "median" = median, "minimum" = min)
+      m <- round(fn(last_bootstrap_indices()$values), 2)
       div(class = "section-panel",
           h3(paste0(ordinal(bootstrap_display_count()), " Bootstrap Sample")),
           tags$p(
@@ -755,11 +835,12 @@ server <- function(input, output, session) {
           ),
           tags$p(
             id = "bootstrap-mean",
+            #opacity is set as 0 (not visible) until animation done firing
             style = paste0(
               "color: #7c5cbf; font-size: 12px; margin-bottom: 4px; transition: opacity 0.5s; opacity: ",
               if (consolidated_active()) "1" else "0", ";"
             ),
-            paste0("Bootstrap mean: ", m)
+            paste0("Bootstrap ", tools::toTitleCase(current_estimator()), ": ", m)
           ),
           tags$p(style = "color: #7c5cbf; font-size: 12px; margin-bottom: 12px;",
                  paste0("Sample size: ", length(sample_data()))
@@ -769,16 +850,20 @@ server <- function(input, output, session) {
     }
   })
   
+  # the end state of 2nd panel after animation
   output$consolidated_plot <- renderUI({
+    # first, ensure that the data exist, or dont fire
     req(last_bootstrap_indices())
     idx    <- last_bootstrap_indices()$indices
     counts <- table(idx)
     max_val <- 2 * isolate(input$true_average)
     max_px  <- 50
     
+    # gets each unique carrot and sort in ascending order 
     unique_idx <- as.integer(names(counts))
     unique_idx <- unique_idx[order(sample_data()[unique_idx])]
     
+    #exact same carrot_divs as before in cand_plot but only iterates over unique carrots, adding counters when count > 1
     carrot_divs <- lapply(unique_idx, function(i) {
       h   <- sample_data()[i]
       px  <- max(12, round((h / max_val) * max_px))
@@ -801,43 +886,17 @@ server <- function(input, output, session) {
     })
     
     grid_id <- "consol-grid"
-    tagList(
-      tags$div(
-        id = paste0(grid_id, "-wrapper"),
-        style = "width: 100%; overflow: hidden;",
-        tags$div(
-          id = grid_id,
-          style = "display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; padding: 8px 0; transform-origin: top left;",
-          carrot_divs
-        )
-      ),
-      tags$script(HTML(sprintf("
-        (function() {
-          var gridId = '%s';
-          var wrapperId = '%s-wrapper';
-          function scaleGrid() {
-            var grid = document.getElementById(gridId);
-            var wrapper = document.getElementById(wrapperId);
-            if (!grid || !wrapper) return;
-            grid.style.transform = 'none';
-            grid.style.marginBottom = '';
-            var naturalW = grid.offsetWidth;
-            var availW = wrapper.offsetWidth;
-            if (availW > 0 && naturalW > availW) {
-              var scale = availW / naturalW;
-              grid.style.transform = 'scale(' + scale + ')';
-              grid.style.marginBottom = '-' + (grid.offsetHeight * (1 - scale)) + 'px';
-            }
-          }
-          setTimeout(scaleGrid, 0);
-          setTimeout(scaleGrid, 300);
-          window.addEventListener('resize', scaleGrid);
-        })();
-      ", grid_id, grid_id)))
-    )
+    carrot_grid(grid_id, carrot_divs)
   })
   
+  # governs display in 3rd panel, first the default text then actual plot
   output$section3_ui <- renderUI({
+    pop_stat <- switch(current_estimator(),
+                       "mean"    = input$true_average,
+                       "median"  = input$true_average,
+                       "minimum" = 0
+    )
+    fn <- switch(current_estimator(), "mean" = mean, "median" = median, "minimum" = min)
     if (!bootstrap_active()) {
       div(class = "section-panel",
           h3("Bootstrap Means"),
@@ -848,6 +907,10 @@ server <- function(input, output, session) {
           tags$div(
             style = "display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #d4cdbf; padding-bottom: 10px; margin-bottom: 16px;",
             h3(style = "margin: 0; border: none; padding: 0;", "Bootstrap Distribution"),
+            
+            # makes the toggle in top right within header (custom) composed of 
+            # hidden checkbox, with opacity 0, but is underlying R object
+            # styled track (background - pill) and thumb (circle that moves) with CSS that control what happen wehn pressed/toggled
             if (bootstrap_active()) tags$label(
               style = "display: flex; align-items: center; gap: 8px; font-size: 12px; color: #6b6459; cursor: pointer;",
               tags$div(
@@ -879,10 +942,12 @@ server <- function(input, output, session) {
               "Sampling Distribution"
             )
           ),
+          #display the number of samples
           tags$p(style = "color: #7c5cbf; font-size: 13px; margin-bottom: 12px;",
-                 paste0(length(bootstrap_means()), " bootstrap samples")
+                 paste0(length(computed_means()), " bootstrap samples")
           ),
-          if (length(histogram_means()) > 0) tagList(
+          # the plot call is fired, and then the legend is rendered separately beneath
+          if (length(bootstrap_means()) > 0) tagList(
             plotOutput("bootstrap_hist", height = "250px"),
             tags$div(
               style = "display: flex; gap: 24px; margin-top: 10px; font-size: 13px; flex-wrap: wrap;",
@@ -890,21 +955,21 @@ server <- function(input, output, session) {
                 style = "display: flex; align-items: center; gap: 8px;",
                 tags$div(style = "width: 24px; border-top: 2px dashed #E69F00;"),
                 tags$span(style = "color: #6b6459;",
-                          paste0("Mean of Bootstrap Means: ", round(mean(histogram_means()), 2))
+                          paste0("Mean of Bootstrap ", tools::toTitleCase(current_estimator()), "s: ", round(mean(computed_means()), 2))
                 )
               ),
               tags$div(
                 style = "display: flex; align-items: center; gap: 8px;",
                 tags$div(style = "width: 24px; border-top: 2px dashed #CC79A7;"),
                 tags$span(style = "color: #6b6459;",
-                          paste0("Population Mean: ", isolate(input$true_average))
+                          paste0("Population ", tools::toTitleCase(current_estimator()), ": ", round(pop_stat, 2))
                 )
               ),
               tags$div(
                 style = "display: flex; align-items: center; gap: 8px;",
                 tags$div(style = "width: 24px; border-top: 2px dashed #56B4E9;"),
                 tags$span(style = "color: #6b6459;",
-                          paste0("Sample Mean: ", round(mean(isolate(sample_data())), 2))
+                          paste0("Sample ", tools::toTitleCase(current_estimator()), ": ", round(fn(isolate(sample_data())), 2))
                 )
               )
             )
@@ -913,56 +978,76 @@ server <- function(input, output, session) {
     }
   })
   
+  # outputs the actual histogram plot
   output$bootstrap_hist <- renderPlot({
-    req(length(histogram_means()) > 0)
-    means     <- histogram_means()
-    
-    all_markers <- c(means, mean(means), isolate(input$true_average), isolate(mean(sample_data())))
-    x_min     <- min(means) - 1
-    x_max     <- max(means) + 1
-    samp_min  <- floor(min(isolate(sample_data())))
-    samp_max  <- ceiling(max(isolate(sample_data())))
-    bin_width <- (samp_max - samp_min) / 40
+    # guards if no means yet (but will plot with 1)
+    req(length(computed_means()) > 0)
+    means     <- computed_means()
 
+    pop_stat <- switch(isolate(current_estimator()),
+                       "mean"    = isolate(input$true_average),
+                       "median"  = isolate(input$true_average),
+                       "minimum" = 0
+    )
+    fn <- switch(isolate(current_estimator()), "mean" = mean, "median" = median, "minimum" = min)
+    # control bin width through sample max/min. and get histogram bin values
+    samp_min  <- floor(min(means, mean(means), pop_stat, fn(isolate(sample_data()))))
+    samp_max  <- ceiling(max(means, mean(means), pop_stat, fn(isolate(sample_data()))))
+    bin_width <- (samp_max - samp_min) / 40
     h_info <- hist(means, plot = FALSE, breaks = seq(samp_min, samp_max, by = bin_width))
-    y_max  <- max(h_info$density) * 1.3
     
+    # make the curve for the true sampling dist with formula (from uniform)
+    true_mean <- isolate(input$true_average)
+    true_max  <- 2 * true_mean
+    n_samp    <- length(isolate(sample_data()))
+    clt_sd    <- (true_max / sqrt(12)) / sqrt(n_samp)
+    x_seq <- seq(switch(isolate(current_estimator()), "minimum" = 0, samp_min), samp_max, length.out = 300)
+    
+    # plot max based on hist and curve
+    y_curve <- switch(isolate(current_estimator()),
+                      "mean"    = dnorm(x_seq, mean = true_mean, sd = clt_sd),
+                      "median"  = { k <- ceiling(n_samp / 2); dbeta(x_seq / true_max, k, n_samp - k + 1) / true_max },
+                      "minimum" = n_samp * (1 - x_seq / true_max)^(n_samp - 1) / true_max
+    )
+    y_max <- max(h_info$density, y_curve) * 1.2
+    
+    # make the histogram manually
     par(bg = "#ede8de", mar = c(4, 4, 1, 1))
     hist(means,
          col      = adjustcolor("#7c5cbf", alpha.f = 0.2),
          border   = "#f5f0e8",
          main     = "",
-         xlab     = "Bootstrap Mean",
-         ylab     = "Frequency",
+         xlab     = paste0("Bootstrap ", tools::toTitleCase(isolate(current_estimator()))),
+         ylab     = "Density",
          col.lab  = "#6b6459",
          col.axis = "#6b6459",
          xaxt = 'n',
-         breaks   = seq(samp_min, samp_max, by = bin_width),
-         xlim     = c(samp_min, samp_max),
+         breaks = 40,
+         #breaks   = seq(samp_min, samp_max, by = bin_width),
+         xlim     = c(switch(isolate(current_estimator()), "minimum" = 0, samp_min), samp_max),
+         ylim     = c(0, y_max),
          freq     = FALSE
     )
+    # add segments for means
     segments(x0 = round(mean(means), 2),                  y0 = 0, y1 = y_max, col = "#E69F00", lwd = 6, lty = 2)
-    segments(x0 = round(isolate(input$true_average), 2),  y0 = 0, y1 = y_max, col = "#CC79A7", lwd = 2, lty = 3)
-    segments(x0 = round(isolate(mean(sample_data())), 2), y0 = 0, y1 = y_max, col = "#56B4E9", lwd = 2, lty = 4)
-    true_mean <- isolate(input$true_average)
-    true_max  <- 2 * true_mean
-    n_samp    <- length(isolate(sample_data()))
-    clt_sd    <- (true_max / sqrt(12)) / sqrt(n_samp)
-    x_seq     <- seq(floor(min(isolate(sample_data()))), ceiling(max(isolate(sample_data()))), length.out = 300)
+    segments(x0 = round(pop_stat, 2),  y0 = 0, y1 = y_max, col = "#CC79A7", lwd = 2, lty = 3)
+    segments(x0 = round(fn(isolate(sample_data())), 2), y0 = 0, y1 = y_max, col = "#56B4E9", lwd = 2, lty = 4)
+    
+    # show the sampling dist curve if toggled
     if (show_clt_curve()) {
-      lines(x_seq, dnorm(x_seq, mean = true_mean, sd = clt_sd),
+      lines(x_seq, y_curve,
             col = adjustcolor("#2d2a24", alpha.f = 0.5), lwd = 2, lty = 1)
     }
-    x_tick_min <- floor(min(isolate(sample_data())))
-    x_tick_max <- ceiling(max(isolate(sample_data())))
+    
+    # manually set ticks (10ish equidistant)
     tick_step  <- max(1, round((samp_max - samp_min) / 10))
     tick_at    <- pretty(seq(samp_min, samp_max, by = tick_step), n = 10)
     axis(1, at = seq(samp_min, samp_max, by = 1), labels = FALSE, tck = -0.02, col = "#6b6459")
     axis(1, at = tick_at, labels = TRUE, tck = -0.04, col = "#6b6459", col.axis = "#6b6459")
   }, bg = "#ede8de")
   
-  output$sample_plot    <- candy_plot(sample_data, "Original Sample", animate = FALSE)
-  output$bootstrap_plot <- candy_plot(last_bootstrap_indices, "Bootstrap Sample", animate = TRUE)
+  output$sample_plot    <- candy_plot(sample_data)
+  output$bootstrap_plot <- candy_plot(last_bootstrap_indices, animate = TRUE)
   
 }
 
