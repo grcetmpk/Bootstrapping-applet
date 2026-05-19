@@ -1,698 +1,1054 @@
 library(shiny)
-library(ggplot2)
-library(dplyr)
-library(shinydashboard)
 
-# --- Global Variables ---
-# Population parameter (True proportion of Lollipops)
-P_POP_DEFAULT <- 0.50
-N_SAMPLE_DEFAULT <- 100
-BULK_SAMPLES_DEFAULT <- 1000
-# Sample size (Candies per box)
-# Colors for the candies and plots
-COLOR_RED <- "#FF4B3E"
-COLOR_GREEN <- "#5BE366"
-COLOR_BOOTSTRAP <- "#0072B2" # Blue for Bootstrap
-COLOR_SAMPLING <- "#D55E00" # Orange for Sampling
-COLOR_CI <- "#009E73" # Greenish-blue for CI lines
+ui <- fluidPage(
+  tags$head(
+    tags$style(HTML("
+      /* Base styles. Set colours, font, etc. HTML overrides custom CSS.*/
+      body {
+        background-color: #f5f0e8;
+        color: #2d2a24;
+        font-family: 'Georgia', serif;
+        margin: 0;
+      }
 
-# Define Emojis
-CANDY_RED <- "🍭" # Red Candy/Lollipop
-CANDY_GREEN <- "🍬" # Green Candy
+      /* App wrapper. Orients sidebar left and main right */
+      .app-wrapper {
+        display: flex;
+        min-height: 100vh;
+      }
 
-# Define the colors and linetypes for the legend (moved here for global access, though only used in server)
-LINE_COLORS <- c("True Population Proportion" = "red", "Mean of Sample Proportions" = "blue", "Original Sample Proportion" = "red", "Mean of Bootstrap Proportions" = "blue")
-LINE_LINETYPES <- c("True Population Proportion" = "solid", "Mean of Sample Proportions" = "longdash", "Original Sample Proportion" = "solid", "Mean of Bootstrap Proportions" = "longdash")
-LINE_SIZES <- c("True Population Proportion" = 0.5, "Mean of Sample Proportions" = 0.5, "Original Sample Proportion" = 0.5, "Mean of Bootstrap Proportions" = 0.5)
+      /* Sidebar. Sets the sidebar look (override base). Padding, height make it span full 
+      column. align-self makes it distinct from main. position keeps it in view, no scroll.*/
+      .sidebar {
+        width: 250px;
+        min-width: 200px;
+        background-color: #ede8de;
+        border-right: 1px solid #d4cdbf;
+        padding: 12px 16px;
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        align-self: flex-start;
+        overflow-y: auto;
+      }
 
+      /* Styles the 'Settings' font only*/
+      .sidebar-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #7c5cbf;
+        margin-bottom: 2px;
+        letter-spacing: 0.05em;
+      }
 
-# --- UI (User Interface) ---
-ui <- dashboardPage(
-  # 1. Set the dashboard skin to a classic color, e.g., "blue".
-  title = "Grace's Candy Factory 🍭 ",
-  skin = "blue",
-  dashboardHeader(title = "Grace's Candy Factory 🍭"),
-  # --- MODIFICATION 1: Keep the sidebar for the settings, but remove the tab menu ---
-  dashboardSidebar(
-    tags$style(
-      HTML("
-/* Overall Light Theme Override: Sidebar background */
-.main-sidebar, .left-side {
-background-color: #f8f8f8 !important; /* Very light gray/white sidebar background */
-}
-/* 1. Set ALL default text in the sidebar (menu, headers) to BLACK */
-.main-sidebar, .sidebar-menu a, .sidebar-menu {
-color: #000000 !important; /* Explicitly black text */
-}
-/* 2. Target the labels for numeric and slider inputs in the sidebar to ensure they are black */
-.sidebar .form-group label {
-color: #000000 !important;
-}
-/* Target the slider range numbers (min/max indicators) to ensure they are black */
-.irs-min, .irs-max {
-color: #000000 !important;
-}
+      /* These control how the sidebar sliders look  */
+      .sidebar-controls {
+        padding: 8px 4px;
+        width: 100%;
+        display: block;
+      }
 
-/* Menu Item Styling */
-/* Change menu item text color to black for contrast on light background */
-.sidebar-menu a {
-color: #000000 !important;
-}
+      .sidebar-controls .form-group {
+        margin-bottom: 0px;
+      }
 
-/* Change menu item background color on hover */
-.sidebar-menu > li.active > a,
-.sidebar-menu > li:hover > a {
-border-left-color: #f39c12; /* Use a bright color like orange for active/hover */
-background-color: #e6e6e6 !important; /* Light gray background on hover */
-color: #3c8dbc !important; /* Re-set icon/text color to blue on hover for visibility */
-}
+      .sidebar-controls label {
+        color: #6b6459;
+        font-size: 12px;
+        letter-spacing: 0.05em;
+        margin-bottom: 6px;
+        display: block;
+      }
 
-/* Style for the currently selected menu item */
-.sidebar-menu > li.active > a {
-font-weight: bold;
-color: #3c8dbc !important; /* Active link color (blue) */
-background-color: #dddddd !important; /* Changed to LIGHT GREY */
-}
-/* Style for the candy emojis */
-.candy-emoji {
-font-size: 20px; /* Adjust size as needed */
-margin: 2px;
-display: inline-block;
-line-height = 1; /* Helps with vertical alignment */
-}
-")
-    ),
-    # The sidebarMenu is REMOVED because the tabs are now in the body.
-    # We keep the app settings and the action button in the sidebar.
-    tags$hr(),
-    # Ensuring the h5 header text is black
-    h4(style = "padding-left: 20px; color: #000000;", "App Settings"),
-    numericInput("n_sample_ui",
-                 "Candies per Box (Sample Size)",
-                 value = N_SAMPLE_DEFAULT,
-                 min = 10,
-                 max = 1000,
-                 step = 10),
-    sliderInput("p_pop_ui",
-                "True Proportion of Lollipops",
-                value = P_POP_DEFAULT,
-                min = 0.05,
-                max = 0.95,
-                step = 0.01),
-    numericInput("n_bulk_ui",
-                 "Number of Repeated Samples",
-                 value = BULK_SAMPLES_DEFAULT,
-                 min = 10,
-                 max = 10000,
-                 step = 100),
-    actionButton("reset_all", "Reset All", icon = icon("power-off"),
-                 style="color: #fff; background-color: #dc3545; border-color: #dc3545; margin-left: 15px;")
-  ),
-  # --- MODIFICATION 2: Put the tab content inside a tabBox in the dashboardBody ---
-  dashboardBody(
-    tags$style(
-      HTML("
-/* Overall Light Theme Override: Main content area */
-.content-wrapper, .right-side {
-background-color: white !important;
-}
+      /*  control the colour of slider itself */
+      .sidebar-controls .irs--shiny .irs-bar,
+      .sidebar-controls .irs--shiny .irs-single {
+        background: #7c5cbf;
+        border-color: #7c5cbf;
+      }
 
-/* Target the overall wrapper element that holds the entire dashboard */
-.wrapper {
-    background-color: white !important;
-}
-
-/* --- FIX: Ensure the box and its content area are explicitly white --- */
-/* This targets the boxes that contain the distribution plots and info */
-.box.box-solid.box-primary {
-    background-color: white !important;
-}
-
-/* This targets the plot area inside those boxes, just in case */
-.box.box-solid.box-primary > .box-body {
-    background-color: white !important;
-}
-/* --- END FIX --- */
-
-/* Custom colors for candy boxes */
-.small-box.bg-red { background-color: #FF4B3E !important; color: white !important; }
-.small-box.bg-green { background-color: #5BE366 !important; color: white !important; }
-
-/* --- Tab Outline Color Modification --- */
-/* Target the overall tab box border */
-.nav-tabs-custom {
-  border-top-color: #333333; /* Darker line above content area */
-}
-/* Target the border of the tab itself (at the bottom of the tab header) */
-.nav-tabs-custom > .nav-tabs > li.active {
-  border-bottom-color: #333333; /* Darker line under the active tab */
-}
-/* Target the border on the non-active tabs */
-.nav-tabs-custom > .nav-tabs > li {
-  border-top: 1px solid #333333; /* Darker top border for non-active tabs */
-  border-left: 1px solid #333333; /* Darker left border for non-active tabs */
-  border-right: 1px solid #333333; /* Darker right border for non-active tabs */
-}
-/* Target the border of the active tab specifically to set a dark border */
-.nav-tabs-custom > .nav-tabs > li.active:hover > a,
-.nav-tabs-custom > .nav-tabs > li.active > a {
-  border-top-color: #333333; /* Darker top border for active tab */
-  border-left-color: #333333; /* Darker left border for active tab */
-  border-right-color: #333333; /* Darker right border for active tab */
-}
-/* Target the border of the content pane */
-.tab-content {
-  border: 1px solid #333333; /* Darker border around the content area */
-  border-top-color: #333333; /* Ensure the top border is dark (to meet the tab) */
-}
-/* --- End Tab Outline Color Modification --- */
-")
-    ),
-    # Start the tabBox to create the clickable tabs in the main area
-    tabBox(
-      title = NULL, # No title needed for the overall box
-      id = "tabset1", # An ID for the tabBox
-      width = 12, # Take up the full width
+      .sidebar-controls .irs--shiny .irs-handle {
+        border-color: #7c5cbf;
+      }
       
-      # The content of the original tabItem('sampling') is now a tabPanel
-      tabPanel("Sampling Distribution", icon = icon("boxes"), value = "sampling",
-               
-               # Content of the Sampling Distribution tab starts here
-               fluidRow(
-                 # Descriptive Box for Sampling Distribution Tab
-                 box(title = "Welcome to Grace's Candy Factory! 🍭", status = "primary", solidHeader = TRUE, width = 12,
-                     p("In this simulation, there is a candy factory where there is a machine that produces a set proportion of lollipops and candies.", strong("Use the slider on the right hand side to change the proportion of lollipops that the factory produces (the population proportion)!")),
-                     
-                     p("Once all of the candy is produced, a machine mixes them up and places a set amount in a box. You can", strong("control the number of candies per box (the sample size)"), " using the box on the left-hand side."),
-                     p("Opening a box of candy is like taking a random sample!", strong("Click the \"Open 1 Box\" button to open a box to view the sample, and calculate the sample proportion of lollipops."), "This will vary from box-to-box... 
-                       but by how much? To see, let's open more boxes and plot the sample proportion of lollipops for every box opened! You can open more boxes individually, or", strong("open and calculate the sample proportions of lollipops for many boxes all at once clicking the \"Open X Boxes\" button.")),
-                     p("At the bottom of this page, you'll find the", strong("histogram of the Sampling Distribution."), "You can see the mean proportion of lollipops across all of the samples you took and compare it to the true value! Notice how the histogram changes as you change the sample size or number of samples."),
-                     p("To restart the simulation, click the red \"Reset All\" button on the left-hand pane."),
-                     p(em("Interested in learning about the", strong(" bootstrap distribution?"),  "Click the Bootstrap Distribution tab above to switch applets!"))
-                 )
-               ),
-               fluidRow(
-                 # Single Sample UI (Width 6) - NOW CONTAINS VISUALIZATION
-                 box(title = "Sample Once ", status = "success", solidHeader = TRUE, width = 6, # Changed width from 4 to 6
-                     h5("Click the button to open a box of candy, and determine the proportion of lollipops. You may click this button many times to look at many different samples!"),
-                     actionButton("sample_one_box", "Open 1 Box", icon = icon("box-open")),
-                     tags$hr(),
-                     # ADDED: Single Sample Proportion Display
-                     uiOutput("sample_prop_single_ui"),
-                     uiOutput("candy_box_vis_sampling")
-                     
-                     # ADDED: Live Box Visualization (Sampling)
-                 ),
-                 
-                 # Bulk Sample UI (Width 6)
-                 box(title = "Same Many Times At Once", status = "success", solidHeader = TRUE, width = 6, # Changed width from 4 to 6
-                     h5("Click this button to open many boxes of candy at once, and calculate the proportion of lollipops in each of them."),
-                     actionButton("sample_many_boxes", textOutput("sampling_bulk_label", inline = TRUE), icon = icon("box-open")),
-                     tags$hr()
-                 )
-               ),
-               fluidRow(
-                 box(title = "Sampling Distribution", status = "primary", solidHeader = TRUE, width = 12,
-                     uiOutput("sampling_stats_ui"),
-                     plotOutput("sampling_hist_plot"),
-                 )
-               )
-               # End of Sampling Distribution tabPanel
+      /*  Line to divide parts of sidebar */
+      .sidebar-divider {
+        border-top: 1px solid #d4cdbf;
+        margin: 8px 0 16px 0;
+      }
+      
+      /* Hides tick marks below slider  */
+      .irs-grid {
+        display: none !important;
+      }
+      
+      #sample_btn, #bootstrap_btn, #bootstrap_1000_btn,
+      #sample_btn:focus, #sample_btn:active, #sample_btn:focus-visible,
+      #bootstrap_btn:focus, #bootstrap_btn:active, #bootstrap_btn:focus-visible,
+      #bootstrap_1000_btn:focus, #bootstrap_1000_btn:active, #bootstrap_1000_btn:focus-visible {
+        outline: none !important;
+        box-shadow: none !important;
+        color: #7c5cbf !important;
+        filter: none !important;
+      }
+      
+      #reset_btn, #reset_btn:focus, #reset_btn:active, #reset_btn:focus-visible {
+        outline: none !important;
+        box-shadow: none !important;
+        color: #c0392b !important;
+        filter: none !important;
+      }
+      
+      #sample_btn:disabled, #sample_btn[disabled],
+      #bootstrap_btn:disabled, #bootstrap_btn[disabled],
+      #bootstrap_1000_btn:disabled, #bootstrap_1000_btn[disabled] {
+        opacity: 0.3 !important;
+        cursor: not-allowed !important;
+      }
+
+      /*  control how action buttons look. cursor changes pointer to hand when hover  */
+      .sidebar-item {
+        padding: 10px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        color: #6b6459;
+        font-size: 14px;
+        font-weight: bold;
+        transition: background 0.2s, color 0.2s;
+      }
+
+      .sidebar-item:hover {
+        background-color: #d4cdbf;
+        color: #2d2a24;
+      }
+
+      /* Main content. Sets main design of main panel. */
+      .main-content {
+        flex: 1;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .sections-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      
+      /*  Styles the panel, heading and paragraph of the three blocks.  */
+      .section-panel {
+        background-color: #ede8de;
+        border: 1px solid #d4cdbf;
+        border-radius: 10px;
+        padding: 24px;
+      }
+
+      .section-panel h3 {
+        margin-top: 0;
+        font-size: 16px;
+        font-weight: bold;
+        color: #7c5cbf;
+        letter-spacing: 0.04em;
+        border-bottom: 1px solid #d4cdbf;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+      }
+
+      .section-panel p {
+        color: #6b6459;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+      }
+
+      .page-title {
+        font-size: 22px;
+        font-weight: bold;
+        color: #2d2a24;
+        margin-bottom: 4px;
+      }
+
+      /*  controls how info panel looks in closed, open, forms. Z-index forces it 
+      to render above other content. top, transform, left set it at centre. */
+      .info-panel {
+        position: fixed;
+        top: 50%;
+        left: 60%;
+        transform: translate(-50%, -50%);
+        width: 350px;
+        max-height: 80vh;
+        background-color: #ede8de;
+        border: 1px solid #d4cdbf;
+        border-radius: 10px;
+        padding: 24px;
+        overflow: auto;
+        resize: both;
+        min-width: 250px;
+        min-height: 150px;
+        z-index: 1000;
+        display: none;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+        cursor: default;
+      }
+      .info-panel.open {
+        display: block;
+      }
+      .info-panel h3 {
+        margin-top: 0;
+        color: #7c5cbf;
+        font-size: 16px;
+        letter-spacing: 0.04em;
+        border-bottom: 1px solid #d4cdbf;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+        cursor: grab;
+      }
+      .info-panel p {
+        color: #6b6459;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 12px;
+      }
+      .info-close {
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        cursor: pointer;
+        color: #6b6459;
+        font-size: 18px;
+        line-height: 1;
+      }
+      .info-close:hover {
+        color: #2d2a24;
+      }
+      
+    "))
+  ),
+  
+  # Global JS: animation speed var + helpers
+  # anything with # is pointing at a tag somewhere in script. function params are passed from action.
+  tags$script(HTML("
+    // Global (through window.) animation speed — updated live by Shiny
+    window.bootstrapAnimDelay = 1000;
+
+    // listens for radio button click and changes animation speed
+    Shiny.addCustomMessageHandler('setAnimSpeed', function(val) {
+      window.bootstrapAnimDelay = parseInt(val);
+    });
+
+    // Global cancel token: increment to cancel any running animation
+    window.animGeneration = 0;
+
+    //Checks and resets buttons if idle (nothing pressed/ongoing)
+    $(document).on('shiny:idle', function() {
+      if (!$('#sample_btn').prop('disabled')) $('#sample_btn').css('opacity', '1');
+      if (!$('#bootstrap_btn').prop('disabled')) $('#bootstrap_btn').css('opacity', '1');
+      if (!$('#bootstrap_1000_btn').prop('disabled')) $('#bootstrap_1000_btn').css('opacity', '1');
+    });
+    //Fires when app first opens to immediately disable bootstrpa buttons
+    $(document).on('shiny:connected', function() {
+      $('#bootstrap_btn').prop('disabled', true).css('opacity', '0.3');
+      $('#bootstrap_1000_btn').prop('disabled', true).css('opacity', '0.3');
+    });
+    //On clicks disable curretn animation to what is just clicked.
+    //enables and disables buttons as needed.
+    $(document).on('click', '#sample_btn', function() {
+      window.animGeneration++;
+      $('#sample_btn').prop('disabled', true).css('opacity', '0.3');      
+      $('#bootstrap_btn').prop('disabled', false).css('opacity', '1');
+      $('#bootstrap_1000_btn').prop('disabled', false).css('opacity', '1');
+    });
+    $(document).on('click', '#bootstrap_btn, #bootstrap_1000_btn', function() {
+      // Cancel any in-progress animation before starting a new one
+      window.animGeneration++;
+    });
+    $(document).on('click', '#reset_btn', function() {
+      window.animGeneration++;
+      $('#sample_btn').prop('disabled', false).css('opacity', '1');
+      $('#bootstrap_btn').prop('disabled', true).css('opacity', '0.3');
+      $('#bootstrap_1000_btn').prop('disabled', true).css('opacity', '0.3');
+    });
+    //Controls the toggle for sampling distribution since its custom. Change colour and position.
+    $(document).on('change', '#toggle_clt', function() {
+      var cb = this;
+      var track = cb.parentNode.querySelector('.toggle-track');
+      var thumb = cb.parentNode.querySelector('.toggle-thumb');
+      if (cb.checked) {
+        track.style.backgroundColor = '#7c5cbf';
+        thumb.style.transform = 'translateX(16px)';
+      } else {
+        track.style.backgroundColor = '#d4cdbf';
+        thumb.style.transform = 'translateX(0)';
+      }
+    });
+    $(document).on('click', '#info_btn', function() {
+      $('#info_panel').toggleClass('open');
+    });
+    $(document).on('click', '#info_close', function() {
+      $('#info_panel').removeClass('open');
+    });
+    //Moves the open panel live as its being dragged
+    $(document).on('mousedown', '#info_panel h3', function(e) {
+      var panel = document.getElementById('info_panel');
+      var startX = e.clientX - panel.getBoundingClientRect().left;
+      var startY = e.clientY - panel.getBoundingClientRect().top;
+      panel.style.transform = 'none';
+      function onMove(e) {
+        panel.style.left = (e.clientX - startX) + 'px';
+        panel.style.top  = (e.clientY - startY) + 'px';
+      }
+      function onUp() {
+        $(document).off('mousemove', onMove).off('mouseup', onUp);
+      }
+      $(document).on('mousemove', onMove).on('mouseup', onUp);
+    });
+    $(document).on('click', '#tutorial_btn', function() {
+      $('#tutorial_panel').toggleClass('open');
+    });
+    $(document).on('click', '#tutorial_close', function() {
+      $('#tutorial_panel').removeClass('open');
+    });
+    $(document).on('mousedown', '#tutorial_panel h3', function(e) {
+      var panel = document.getElementById('tutorial_panel');
+      var startX = e.clientX - panel.getBoundingClientRect().left;
+      var startY = e.clientY - panel.getBoundingClientRect().top;
+      panel.style.transform = 'none';
+      function onMove(e) {
+        panel.style.left = (e.clientX - startX) + 'px';
+        panel.style.top  = (e.clientY - startY) + 'px';
+      }
+      function onUp() {
+        $(document).off('mousemove', onMove).off('mouseup', onUp);
+      }
+      $(document).on('mousemove', onMove).on('mouseup', onUp);
+    });
+  ")),
+  
+  # this is all the visible UI parts, in both sidebar and main panel.
+  # class links to CSS above and style gives additional CSS. 
+  # For button, the first var is the inputID, second is label
+  div(class = "app-wrapper",
+      
+      div(class = "sidebar",
+          div(class = "sidebar-title", "Settings"),
+          div(class = "sidebar-controls",
+              sliderInput("sample_size", "Sample Size",
+                          min = 10, max = 75, value = 30, step = 1),
+              sliderInput("true_average", "Population Mean",
+                          min = 5, max = 25, value = 15, step = 0.1)
+          ),
+          div(class = "sidebar-divider"),
+          actionButton("sample_btn", "Sample Carrots",
+                       class = "sidebar-item active",
+                       style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal; margin-bottom: 8px;"
+          ), actionButton("bootstrap_btn", "Generate 1 Bootstrap Sample",
+                       class = "sidebar-item active",
+                       style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal; margin-bottom: 8px;"
+          ), actionButton("bootstrap_1000_btn", "Generate 1000 Bootstrap Samples",
+                       class = "sidebar-item active",
+                       style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal; margin-bottom: 8px;"
+          ), actionButton("reset_btn", "Reset",
+                       class = "sidebar-item",
+                       style = "width: 100%; text-align: left; background-color: #f5e6e6 !important; border: 1px solid #c0392b !important; white-space: normal; margin-bottom: 8px; color: #c0392b !important;"
+          ),
+          div(class = "sidebar-divider"),
+          tags$div(
+            style = "padding: 0px;",
+            tags$label(
+              style = "color: #6b6459; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;",
+              "Animation Speed"),
+            radioButtons("anim_speed", label = NULL,
+                         choices = list("1x" = 1000, "2x" = 400, "5x" = 200),
+                         selected = 1000,
+                         inline = TRUE)
+          ),
+          div(class = "sidebar-divider"),
+          tags$div(
+            style = "padding: 0px;",
+            tags$label(
+              style = "color: #6b6459; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;",
+              "Estimator"),
+            selectInput("estimator", label = NULL,
+                        choices = list("Mean" = "mean", "Median" = "median", "Minimum" = "minimum"),
+                        selected = "mean")
+          ),
+          tags$div(
+            #style = "position: absolute; bottom: 12px; left: 16px; right: 16px;",
+            style = "margin-top: auto; padding-top: 16px;",
+            tags$button(
+              id = "tutorial_btn", "Tutorial",
+              style = "width: 100%; padding: 6px 10px; border-radius: 6px; background-color: #1b3a6b; color: #ffffff; border: 1px solid #1b3a6b; font-size: 12px; font-family: Georgia, serif; cursor: pointer; text-align: left; margin-top: 4px;margin-bottom: 4px;"
+            ),
+            tags$button(
+              id = "info_btn", "About Bootstrap Sampling",
+              style = "width: 100%; padding: 6px 10px; border-radius: 6px; background-color: #1b3a6b; color: #ffffff; border: 1px solid #1b3a6b; font-size: 12px; font-family: Georgia, serif; cursor: pointer; text-align: left;"
+            )
+          )
       ),
       
-      # The content of the original tabItem('bootstrap') is now a tabPanel
-      tabPanel("Bootstrap Distribution", icon = icon("redo-alt"), value = "bootstrap",
-               
-               # Content of the Bootstrap Distribution tab starts here
-               fluidRow(
-                 box(title = "Estimating the Sampling Distribution with a Single Box of Candy", status = "primary", solidHeader = TRUE, width = 12,
-                     p("Here, we assume", strong("we only have access to a single box of candy (one sample)."), "We can get a point estimate of the true proportion of lollipops the factor makes, but how \"good\" is this estimate?", strong("We may want to quantify how sure we are about this estimate by also looking at the uncertainty."), "To do so, we can use the bootstrap distribution."),
-                     p("We treat our original box as a \"pseudo-population\" and", strong("repeatedly sample from this box of candy with replacement"),  "to create the Bootstrap Distribution. The bootstrap distribution is an", strong("approximation"),  "of the sampling distribution."),
-                     p("Sampling with replacement means if I have a sample of 100 candies, I'm going to randomly sample a single candy from my candy box 100 times, but every time I sample the candy, I put it back into the box. This way, the same candy can be chosen multiple times!", strong("These bootstrap samples are estimates of what unique samples from the population may have looked like.")),
-                     p("Adjust the parameters on the left-hand pane, and then ", strong("press the button to select a box of candy to use as your sample."), "Then, generate single bootstrap samples (samples from the original sample, with replacement) one-by-one using the", strong("\"Sample with Replacement from 1 Box\" button"), ", or generate many samples at once using the", strong("\"Sample with Replacement X Times\""),  "button on the right.", strong("See how the mean of the proportions of the bootstrap distribution compares to the proportion of lollipops in the sample, and the true population proportion!")),
-                     p("You can also quantify the uncertainty in this estimate by looking at the", strong("95% plausible range."), "Check the box on the plot to calculate and view the plausible range.  A narrower range indicates that your estimate has less uncertainty (i.e., is a better estimate!). Notice how the plausible range changes as your sample size changes!"),
-                     p("To restart the simulation, click the \"Reset All\" button on the left-hand pane."),
-                     p(em("Looking to see the", strong("sampling distribution"), "when taking many samples from the population? Click on the", strong("Sampling Distribution"), "tab to switch applets!"))
-                 )
-               ),
-               fluidRow(
-                 # Original Sample Box Setup
-                 box(title = "Step 1: Obtain a Random Sample", status = "success", solidHeader = TRUE, width = 4,
-                     h5("Click this button to open a box of candy to use as your sample, and view its contents."),
-                     actionButton("generate_original_sample", "Press to Choose a Random Box of Candy", icon = icon("box-open")),
-                     tags$hr(),
-                     uiOutput("original_sample_stats_ui"),
-                     uiOutput("original_candy_vis")
-                 ),
-                 # Single Resample UI
-                 box(title = "Step 2A: Simulate One Bootstrap Sample", status = "success", solidHeader = TRUE, width = 4,
-                     h5("Click this button to create a bootstrap sample from the sample in Step 1."),
-                     h5("You will randomly select a candy from the Sample in Step 1, record it, and place it back into the box. This will be repeated until you have a new sample with the same sample size as in Step 1."),
-                     h5("You may click this button many times to generate many bootstrap samples one-by-one."),
-                     h4(textOutput("resample_header_label", inline = TRUE)),
-                     actionButton("resample_one_box", textOutput("resample_one_label", inline = TRUE), icon = icon("redo-alt")),
-                     tags$hr(),
-                     uiOutput("resample_prop_single_ui"),
-                     tags$hr(),
-                     h4("Contents of the Bootstrap Sample"),
-                     uiOutput("resample_candy_vis")
-                 ),
-                 # Bulk Resample UI
-                 box(title = "Step 2B: Simulate Many Bootstrap Samples", status = "success", solidHeader = TRUE, width = 4,
-                     h5("Click this generate many bootstrap samples and and calculate the proportion of lollipops within each sample."),
-                     actionButton("resample_many_boxes", textOutput("bootstrap_bulk_label", inline = TRUE), icon = icon("tachometer-alt")),
-                     tags$hr()
-                 )
-               ),
-               fluidRow(
-                 box(title = "Bootstrap Distribution", status = "primary", solidHeader = TRUE, width = 12,
-                     # NEW CHECKBOX ADDED HERE
-                     checkboxInput("show_plausible_range",
-                                   "Show 95% Plausible Range (Bootstrap CI)", FALSE),
-                     uiOutput("bootstrap_stats_ui"),
-                     plotOutput("bootstrap_hist_plot"),
-                     # ADDED TEXT LINE
-                     p("Because we are resampling from the original sample repeatedly, we see that the bootstrap distribution is centered at the original sample’s mean value (unlike the sampling distribution of the sample mean, which is centered at the population parameter value).")
-                 )
-               )
-               # End of Bootstrap Distribution tabPanel
-      ) # End of tabBox
-    ), # End of tabBox
-    
-    # --- NEW AUTHOR SECTION ADDED HERE ---
-    fluidRow(
-      column(width = 12,
-             p(style = "text-align: center; color: #888888; font-size: 0.8em; margin-top: 15px;",
-               "Created by Grace Tompkins for DSCI100 at the University of British Columbia, using Gemini.",
-               tags$a(href = "https://github.com/grcetmpk/Bootstrap-DSCI100",
-                      target = "_blank", # Opens the link in a new tab
-                      "Click here for the GitHub Repository."))
-             
+      div(class = "main-content",
+          div(class = "page-title", "Bootstrap Demonstration"),
+          div(class = "sections-container",
+              uiOutput("section1_ui"),
+              uiOutput("section2_ui"),
+              uiOutput("section3_ui")
+          ),
+          tags$p(
+            style = "color: #6b6459; font-size: 11px; margin-top: 4px;",
+            "Developed by Justin Zhang and Grace Tompkins at the ",
+            tags$a("Click here for GitHub Repo",
+                   href = "https://github.com/grcetmpk/Bootstrapping-applet.git",
+                   target = "_blank",  #opens new tab
+                   style = "color: #7c5cbf;")
+          )
+      ),
+      tags$div(
+        id = "tutorial_panel",
+        class = "info-panel",
+        tags$span(class = "info-close", id = "tutorial_close", HTML("&times;")),
+        h3("Tutorial"),
+        tags$p('Consider a population of carrots in the garden! A gardener is curious about the average length of their carrots (measured in centimeters). The gardener will only have access to a random sample of carrots to examine how their carrots are growing.'),
+        tags$p('To obtain a random sample of carrots:'),
+        #these blocks let us control the list, and push it in (padding left), and line break after
+        tags$ul(
+          style = "color: #6b6459; font-size: 13px; line-height: 1.7; padding-left: 32px; margin: 0 0 20px 0;",
+          tags$li('Control the sample size (the number of carrots you will randomly sample from the population) using the "Sample Size" slider.'),
+          tags$li('Control the average length of carrots in the entire population by increasing or decreasing the "Population Mean" slider.'),
+          tags$li('Press the "Sample Carrots" (once) to get a random sample of carrots. This is the sample you will bootstrap from.')
+        ),
+        tags$p('To perform bootstrapping:'),
+        tags$ul(
+          style = "color: #6b6459; font-size: 13px; line-height: 1.7; padding-left: 32px; margin: 0 0 20px 0;",
+          tags$li('Press the "Generate 1 Bootstrap Sample" button to view the resampling process for one bootstrap sample. Here, carrots will be sampled with replacement from the sample. You can continue to press this button to bootstrap many times individually.'),
+          tags$li('Alternatively, press the "Generate 1000 Bootstrap Samples" to generate 1000 bootstrap samples simultaneously.')
+        ),
+        tags$p('As you perform bootstrapping, the bootstrapping distribution will be plotted at the bottom of the app. Compare this to the sampling distribution using the "Sampling Distribution" toggle on the plot.'),
+        tags$p('To learn more about bootstrap sampling, press the "About Bootstrap Sampling" button on the bottom lefthand side of the application.')
+      ),
+      tags$div(
+        id = "info_panel",
+        class = "info-panel",
+        tags$span(class = "info-close", id = "info_close", HTML("&times;")),
+        h3("What is Bootstrap Sampling?"),
+        tags$p("Bootstrap sampling is a resampling technique used to estimate the distribution of a statistic without making assumptions about the underlying population."),
+        tags$p("Starting from your original sample of n observations, a bootstrap sample is created by drawing n values at random with replacement — meaning the same observation can be picked multiple times."),
+        tags$p("Each bootstrap sample will differ slightly from the original. By computing the mean of each bootstrap sample and repeating this many times, you build up a distribution of bootstrap means."),
+        tags$p("This distribution approximates the sampling distribution of the mean — telling you how much your sample mean would vary if you repeated the study. It's a powerful way to quantify uncertainty without needing more data.")
       )
-    )
-    # --- END NEW AUTHOR SECTION ---
   )
 )
 
-# --- Server Logic ---
 server <- function(input, output, session) {
   
-  # Reactive labels for bulk sampling buttons
-  output$sampling_bulk_label <- renderText({
-    paste("Open", input$n_bulk_ui, "Boxes")
+  # Push anim_speed to JS whenever it changes, set start speed
+  observeEvent(input$anim_speed, {
+    session$sendCustomMessage("setAnimSpeed", input$anim_speed)
+  }, ignoreInit = FALSE)
+  
+  #samples data when button pressed
+  sample_data <- eventReactive(input$sample_btn, {
+    runif(n = isolate(input$sample_size), 0, 2 * isolate(input$true_average))
   })
   
-  output$bootstrap_bulk_label <- renderText({
-    paste("Sample with Replacement", input$n_bulk_ui, "Times")
+  #list of reactive values that trigger events
+  current_estimator       <- reactiveVal("mean") #current chosen estimator
+  bootstrap_samples       <- reactiveVal(list()) #the raw samples
+  bootstrap_means         <- reactiveVal(c()) #for EBD
+  bootstrap_active        <- reactiveVal(FALSE) #whether sec3 shows
+  single_bootstrap_active <- reactiveVal(FALSE) #whether sec2 shows
+  last_bootstrap_indices  <- reactiveVal(NULL)  #most recent bootstrap for animation
+  sample_active           <- reactiveVal(FALSE) #whether sec1 shows
+  consolidated_active     <- reactiveVal(FALSE) #switch between animation and final view
+  animation_pending       <- reactiveVal(FALSE)  #blocks EBD from updating until sample
+  bootstrap_display_count <- reactiveVal(0)  #total samples drawn, displayed sec2,3
+  show_clt_curve           <- reactiveVal(FALSE)  #whether to hyperimpose curve
+  
+  computed_means <- reactive({
+    req(length(bootstrap_means()) > 0)
+    est <- current_estimator()
+    fn <- switch(est,
+                 "mean"    = mean,
+                 "median"  = median,
+                 "minimum" = min
+    )
+    sapply(bootstrap_samples()[seq_along(bootstrap_means())], fn)
   })
   
-  # Reactive label for the Resample button and header
-  output$resample_one_label <- renderText({
-    paste("Sample with Replacement from 1 Box")
-  })
+  #on bootstrap sample click
+  observeEvent(input$bootstrap_btn, {
+    req(sample_data())
+    indices  <- sample(seq_along(sample_data()), size = length(sample_data()), replace = TRUE)
+    bootstrap_samples(c(bootstrap_samples(), list(sample_data()[indices])))
+    new_mean <- mean(sample_data()[indices])
+    bootstrap_active(TRUE)
+    last_bootstrap_indices(list(values = sample_data()[indices], indices = indices))
+    single_bootstrap_active(TRUE)
+    consolidated_active(FALSE)
+    session$userData$pending_mean  <- new_mean #temp stores data to wait for animation
+    session$userData$pending_means <- NULL
+    animation_pending(TRUE)
+    bootstrap_display_count(bootstrap_display_count() + 1)
+  }, ignoreInit = TRUE)
   
+  #on generate 1000 samples click
+  observeEvent(input$bootstrap_1000_btn, {
+    req(sample_data())
+    new_means <- replicate(1000, {
+      mean(sample(sample_data(), size = length(sample_data()), replace = TRUE))
+    })
+    all_samples <- replicate(1000, sample(sample_data(), size = length(sample_data()), replace = TRUE), simplify = FALSE)
+    bootstrap_samples(c(bootstrap_samples(), all_samples))
+    last_indices <- sample(seq_along(sample_data()), size = length(sample_data()), replace = TRUE)
+    bootstrap_active(TRUE)
+    last_bootstrap_indices(list(values = sample_data()[last_indices], indices = last_indices))
+    single_bootstrap_active(TRUE)
+    consolidated_active(FALSE)
+    session$userData$pending_mean  <- NULL
+    session$userData$pending_means <- new_means
+    animation_pending(TRUE)
+    bootstrap_display_count(bootstrap_display_count() + 1000)
+  }, ignoreInit = TRUE)
   
-  # Reactive values to store the simulation data
-  rv <- reactiveValues(
-    sampling_dist = data.frame(prop_red = numeric(0)),
-    current_sample = NULL, # Current box for sampling
+  #when the JS sends info that animation done. update EBD's
+  observeEvent(input$animation_done, {
+    if (!animation_pending()) return()
+    animation_pending(FALSE)
     
-    # Bootstrap Tab
-    original_sample = NULL, # The initial single sample
-    bootstrap_dist = data.frame(prop_red = numeric(0)),
-    current_resample = NULL # Current box for resampling
-  )
-  
-  # -----------------------------------------------------------------------
-  ### NEW LOGIC: RESET ON SAMPLE SIZE CHANGE (from previous request) ###
-  # NOTE: The reference to 'input$sidebarMenu' is no longer valid since we
-  # are using a tabBox. We must change it to reference the tabBox's ID: 'input$tabset1'.
-  observeEvent(input$n_sample_ui, {
-    # CHANGE: Replaced input$sidebarMenu with input$tabset1
-    if (!is.null(rv$original_sample) && input$tabset1 == "bootstrap") {
-      
-      rv$original_sample <- NULL
-      rv$bootstrap_dist <- data.frame(prop_red = numeric(0))
-      rv$current_resample <- NULL
-      
-      updateActionButton(session, "generate_original_sample", label = "Press to Choose a Random Box of Candy")
-      
-      showNotification(
-        "Sample Size Changed! Please generate a new Original Sample (Box) for N = ",
-        duration = 5, type = "warning"
-      )
+    if (!is.null(session$userData$pending_mean)) {
+      bootstrap_means(c(bootstrap_means(), session$userData$pending_mean))
+      session$userData$pending_mean <- NULL
     }
-  })
-  # -----------------------------------------------------------------------
-  
-  # --- General/Setup Logic ---
-  # Reset all simulations
-  observeEvent(input$reset_all, {
-    rv$sampling_dist <- data.frame(prop_red = numeric(0))
-    rv$current_sample <- NULL
-    rv$original_sample <- NULL
-    rv$bootstrap_dist <- data.frame(prop_red = numeric(0))
-    rv$current_resample <- NULL
-    
-    updateActionButton(session, "generate_original_sample", label = "Press to Choose a Random Box of Candy")
+    if (!is.null(session$userData$pending_means)) {
+      bootstrap_means(c(bootstrap_means(), session$userData$pending_means))
+      session$userData$pending_means <- NULL
+    }
+    # stored samples available via bootstrap_samples() whenever needed
+    bootstrap_means(bootstrap_means())
+    consolidated_active(TRUE)
   })
   
-  # --- Tab 1: Sampling Distribution Logic ---
+  #when sampling dist button toggled
+  observeEvent(input$toggle_clt, {
+    show_clt_curve(isTRUE(input$toggle_clt))
+  }, ignoreInit = TRUE)
   
-  # Function to draw one sample from the population
-  draw_population_sample <- function(n) {
-    p_pop_val <- input$p_pop_ui
-    # 0 = Green, 1 = Red
-    sample(c(0, 1), size = n, replace = TRUE, prob = c(1 - p_pop_val, p_pop_val))
+  #to reset everythin
+  observeEvent(input$reset_btn, {
+    bootstrap_samples(list())
+    bootstrap_means(c())
+    bootstrap_active(FALSE)
+    single_bootstrap_active(FALSE)
+    last_bootstrap_indices(NULL)
+    sample_active(FALSE)
+    consolidated_active(FALSE)
+    animation_pending(FALSE)
+    bootstrap_display_count(0)
+  }, ignoreInit = TRUE)
+  
+  #when sample taken, resets everything
+  observeEvent(input$sample_btn, {
+    bootstrap_samples(list())
+    bootstrap_means(c())
+    bootstrap_active(FALSE)
+    single_bootstrap_active(FALSE)
+    last_bootstrap_indices(NULL)
+    sample_active(TRUE)
+    consolidated_active(FALSE)
+    animation_pending(FALSE)
+    bootstrap_display_count(0)
+  }, ignoreInit = TRUE)
+  
+  observeEvent(input$estimator, {
+    current_estimator(input$estimator)
+  })
+  
+  carrot_grid <- function(grid_id, carrot_divs) {
+    tagList(
+      tags$div(
+        id = paste0(grid_id, "-wrapper"),
+        style = "width: 100%; overflow: hidden;",
+        tags$div(
+          id = grid_id,
+          style = "display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; padding: 8px 0; transform-origin: top left;",
+          carrot_divs
+        )
+      ),
+      #this function scales down the grid to make sure carrots dont overflow
+      #sprintf inserts grid_id (here) where %s placeholder is
+      #grid is carrots, wrapper is panel, so rescale if carrot total width too wide
+      tags$script(HTML(sprintf("
+          (function() {
+            var gridId = '%s';
+            var wrapperId = '%s-wrapper';
+            function scaleGrid() {
+              var grid = document.getElementById(gridId);
+              var wrapper = document.getElementById(wrapperId);
+              if (!grid || !wrapper) return;
+              grid.style.transform = 'none';
+              grid.style.marginBottom = '';
+              var naturalW = grid.offsetWidth;
+              var availW = wrapper.offsetWidth;
+              if (availW > 0 && naturalW > availW) {
+                var scale = availW / naturalW;
+                grid.style.transform = 'scale(' + scale + ')';
+                grid.style.marginBottom = '-' + (grid.offsetHeight * (1 - scale)) + 'px';
+              }
+            }
+            setTimeout(scaleGrid, 0);
+            setTimeout(scaleGrid, 300);
+            window.addEventListener('resize', scaleGrid);
+          })();
+        ", grid_id, grid_id)))
+    )
   }
   
-  # Single box button click
-  observeEvent(input$sample_one_box, {
-    sample_size <- input$n_sample_ui
-    sample_draw <- draw_population_sample(sample_size)
-    rv$current_sample <- sample_draw
-    prop_red <- sum(sample_draw) / sample_size
-    rv$sampling_dist <- rbind(rv$sampling_dist, data.frame(prop_red = prop_red))
-  })
-  
-  # Bulk sampling button click
-  observeEvent(input$sample_many_boxes, {
-    sample_size <- input$n_sample_ui
-    new_samples <- replicate(input$n_bulk_ui, draw_population_sample(sample_size))
-    new_props <- apply(new_samples, 2, function(x) sum(x) / sample_size)
-    rv$current_sample <- new_samples[, input$n_bulk_ui]
-    new_data <- data.frame(prop_red = new_props)
-    rv$sampling_dist <- rbind(rv$sampling_dist, new_data)
-  })
-  
-  # Output: Single Sample Proportion Display
-  output$sample_prop_single_ui <- renderUI({
-    req(rv$current_sample)
-    N_current <- length(rv$current_sample)
-    n_red <- sum(rv$current_sample)
-    prop_red <- n_red / N_current
-    
-    div(
-      h4(paste0("Sample Proportion of Lollipops from this box: ", round(prop_red, 3)), style = " color: #FF4B3E;")
-    )
-  })
-  
-  # Output: Live Box Visualization (Sampling)
-  output$candy_box_vis_sampling <- renderUI({
-    req(rv$current_sample)
-    N_current <- length(rv$current_sample)
-    # Only display the first 100 for visual clarity
-    vis_candies <- head(rv$current_sample, 100)
-    
-    candy_divs <- lapply(vis_candies, function(candy) {
-      # 1 = Red Candy (🍭), 0 = Green Candy (🍬)
-      emoji <- ifelse(candy == 1, CANDY_RED, CANDY_GREEN)
+  candy_plot <- function(heights, animate = FALSE) {
+    renderUI({ 
+      #this return R shiny object (in this case a plot)
+      #req requires the reactives to be true otherwise wont run
+      if (animate) { 
+        req(single_bootstrap_active())
+        req(!is.null(heights()))
+      }
+      req(heights())
       
-      tags$span(
-        class = "candy-emoji",
-        emoji
+      #obtain the current (bootstrap) sample data
+      h_data <- if (animate) heights()$values else heights()
+      idx    <- if (animate) heights()$indices else NULL
+      n      <- length(h_data)
+      
+      max_val <- 2 * isolate(input$true_average)
+      max_px  <- 50 #max font size
+      
+      #loops over each carrot and builds the HTML output (carrot of some size and label)
+      carrot_divs <- lapply(seq_along(h_data), function(i) {
+        h  <- h_data[i]
+        px <- max(12, round((h / max_val) * max_px))
+        tags$div(
+          #id tracks how when its displayed later
+          id = if (animate) paste0("carrot-boot-", i) else paste0("carrot-orig-", i),
+          style = paste0(
+            "display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;",
+            if (animate) " display: none;" else " transition: filter 0.1s;"
+          ),
+          tags$div(
+            # use the emoji
+            style = paste0("font-size: ", px, "px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));"),
+            "🥕" 
+          ),
+          tags$div(
+            #label underneath
+            style = "font-size: 11px; font-weight: bold; color: #2d2a24;",
+            round(h, 2)
+          )
+        )
+      })
+      
+      #tells the plot output which grid is being changed (sample or bootstrap)
+      grid_id <- if (animate) "boot-grid" else "orig-grid"
+      #the return HTML object
+      tagList(
+        carrot_grid(grid_id, carrot_divs),
+        #this HTML block governs the animation display
+        if (animate) {
+          indices_js  <- paste0("[", paste(idx, collapse = ","), "]")
+          orig_count  <- length(sample_data())
+          tags$script(HTML(sprintf("
+            (function() {
+              var n         = %d;
+              var indices   = %s;
+              var origCount = %d;
+              // Capture the generation at the moment this animation starts.
+              // If animGeneration changes (new button press), we stop.
+              var myGen = ++window.animGeneration;
+              //counts and firstPos are dicts
+              var counts = {};
+              
+              // Build map of origIdx -> first i (1-based) where it appears, for the ticks
+              var firstPos = {};
+              for (var k = 0; k < indices.length; k++) {
+                var oi = indices[k];
+                if (!(oi in firstPos)) firstPos[oi] = k + 1;
+              }
+  
+              // resets the sample block carrots to original looks from prev iteration
+              function resetOrigCarrots() {
+                for (var j = 1; j <= origCount; j++) {
+                  var orig = document.getElementById('carrot-orig-' + j);
+                  if (orig) {
+                    orig.style.filter    = 'none';
+                    orig.style.outline   = 'none';
+                    orig.style.opacity   = '1';
+                    orig.style.borderRadius = '';
+                    var badges = orig.querySelectorAll('.count-badge');
+                    badges.forEach(function(b) { b.remove(); });
+                  }
+                }
+              }
+              
+              // recursive function to reveal each carrot
+              function revealCarrot(i) {
+                // Abort if a newer animation has started, tracked above
+                if (window.animGeneration !== myGen) {
+                  resetOrigCarrots();
+                  return;
+                }
+
+                if (i > n) {
+                  // Animation finished (controlled by n - speed) — restore last highlighted orig
+                  resetOrigCarrots()
+                  
+                  var meanEl = document.getElementById('bootstrap-mean'); //now display mean
+                  if (meanEl) meanEl.style.opacity = '1';
+                  //trick to force R to fire the observeEvent, because it doesnt fot duplicates, which random will never be
+                  Shiny.setInputValue('animation_done', Math.random()); 
+                  return;
+                }
+
+                //get curretn carrot from dict and increment count
+                var origIdx = indices[i - 1];
+                counts[origIdx] = (counts[origIdx] || 0) + 1;
+                var cnt = counts[origIdx];
+                //ensures carrot exists
+                var boot = document.getElementById('carrot-boot-' + i);
+                if (!boot) return;
+
+                // triple equals  ensures type and value match. Makes carrot visible.
+                if (cnt === 1) { boot.style.display = 'flex'; boot.style.opacity = '1'; }                                
+
+                // On repeat draws, update badge on the FIRST occurrence of this origIdx
+                // i.e. dont animate this carrot but just toggle the badge on first occurence. firstSlot is the ind and is checked to be non null
+                var firstSlot = document.getElementById('carrot-boot-' + firstPos[origIdx]);
+                if (cnt > 1 && firstSlot) {
+                  var badge = firstSlot.querySelector('.count-badge');
+                  // make badge display object if not already there
+                  if (!badge) {
+                    badge = document.createElement('div');
+                    badge.className = 'count-badge';
+                    badge.style.cssText = 'position: absolute; top: 0; right: 0; background: #7c5cbf; color: white; font-size: 9px; font-weight: bold; border-radius: 8px; padding: 1px 4px; line-height: 1.4;';
+                    firstSlot.style.position = 'relative';
+                    firstSlot.appendChild(badge);
+                  }
+                  // output new tick with transition lag
+                  badge.textContent = 'x' + cnt;
+                  badge.style.transition = 'none';
+                  badge.style.transform = 'scale(1.5)';
+                  setTimeout(function(b) {
+                    b.style.transition = 'transform 0.15s';
+                    b.style.transform = 'scale(1)';
+                  }, 30, badge);
+                }
+
+                // Un-highlight previous orig in sample 
+                if (i > 1) {
+                  var prevOrig = document.getElementById('carrot-orig-' + indices[i-2]);
+                  if (prevOrig) {
+                    prevOrig.style.filter      = 'none';
+                    prevOrig.style.outline     = 'none';
+                    prevOrig.style.borderRadius = '';
+                    prevOrig.style.opacity     = '1';
+                  }
+                }
+
+                // Highlight current orig in sample
+                var origEl = document.getElementById('carrot-orig-' + indices[i-1]);
+                if (origEl) {
+                  origEl.style.opacity      = '1';
+                  origEl.style.filter       = 'brightness(2) drop-shadow(0 0 8px white)';
+                  origEl.style.outline      = '2px solid white';
+                  origEl.style.borderRadius = '6px';
+                }
+
+                // Use live global speed; animate first n steps, then go instant, where n based on time, 10 * speed, with corresponding delays for total 10sec
+                // Delay says that after first n, instant show rest Then we iterate after delay
+                var animSteps = window.bootstrapAnimDelay >= 1000 ? 10 : window.bootstrapAnimDelay >= 400 ? 20 : 50;
+                var delay = (i <= animSteps) ? window.bootstrapAnimDelay : 0;
+                setTimeout(function() { revealCarrot(i + 1); }, delay);
+              }
+
+              // Kick off: reset orig panel first, then start
+              setTimeout(function() {
+                if (window.animGeneration !== myGen) return;
+                resetOrigCarrots();
+                revealCarrot(1);
+              }, 50);
+            })();
+          ", n, indices_js, orig_count)))
+        }
       )
     })
-    
-    tagList(
-      div(candy_divs),
-      if (N_current > 100) {
-        p(paste0("...and ", N_current - 100, " more candies."))
-      }
-    )
-  })
-  
-  # Output: Sampling Distribution Stats
-  output$sampling_stats_ui <- renderUI({
-    n_samples <- nrow(rv$sampling_dist)
-    mean_prop <- mean(rv$sampling_dist$prop_red)
-    
-    div(
-      h5(paste0("Total Samples: ", n_samples)),
-      h5(paste0("Size of Each Sample: ", round(input$n_sample_ui, 3))),
-      h5(paste0("True Population Proportion: ", input$p_pop_ui),style = " color: #FF4B3E;"),
-      h5(paste0("Mean of Sample Proportions: ", round(mean(rv$sampling_dist$prop_red), 3)), style = " color: blue;")
-    )
-  })
-  
-  # Output: Sampling Distribution Histogram
-  output$sampling_hist_plot <- renderPlot({
-    req(nrow(rv$sampling_dist) > 0)
-    
-    if(input$n_sample_ui <= 50){
-      usebinwidth = 0.05
-    }else{
-      usebinwidth = 0.01
-    }
-    
-    ggplot(rv$sampling_dist, aes(x = prop_red)) +
-      geom_histogram(binwidth = usebinwidth, fill = "grey", color = "white", alpha = 0.8) +
-      # Change to use aes() and guide for legend
-      geom_vline(aes(xintercept = input$p_pop_ui, linetype = "True Population Proportion", color = "True Population Proportion"), size = 0.5) +
-      geom_vline(aes(xintercept = mean(rv$sampling_dist$prop_red), linetype = "Mean of Sample Proportions", color = "Mean of Sample Proportions"), size = 0.5) +
-      # Use scale_color_manual and scale_linetype_manual for legend
-      scale_color_manual(name = "Legend",
-                         values = LINE_COLORS[c("True Population Proportion", "Mean of Sample Proportions")]) +
-      scale_linetype_manual(name = "Legend",
-                            values = LINE_LINETYPES[c("True Population Proportion", "Mean of Sample Proportions")]) +
-      labs(
-        x = "Proportion of Lollipops",
-        y = "Frequency"
-      ) + xlim(0, 1) +
-      theme_minimal(base_size = 15) +
-      # Annotations must be kept outside of the main ggplot call to avoid errors with legend mapping
-      annotate("text", x = input$p_pop_ui, y = Inf, label = paste0(input$p_pop_ui), vjust = 2, hjust = 1.1, color = "red") +
-      annotate("text", x = mean(rv$sampling_dist$prop_red), y = Inf, label = paste0( round(mean(rv$sampling_dist$prop_red),3)), vjust = 1, hjust = -0.1, color = "blue")
-    
-  })
-  
-  # --- Tab 2: Bootstrap Distribution Logic ---
-  
-  # Generate the single original sample
-  observeEvent(input$generate_original_sample, {
-    sample_size <- input$n_sample_ui
-    original_sample_draw <- draw_population_sample(sample_size)
-    rv$original_sample <- original_sample_draw
-    
-    rv$bootstrap_dist <- data.frame(prop_red = numeric(0))
-    rv$current_resample <- NULL
-    
-    updateActionButton(session, "generate_original_sample", label = "Original Sample Generated!")
-  })
-  
-  # Output: Original Sample Stats
-  output$original_sample_stats_ui <- renderUI({
-    req(rv$original_sample)
-    N_current <- length(rv$original_sample)
-    n_red <- sum(rv$original_sample)
-    prop_red_orig <- n_red / N_current
-    
-    tagList(
-      h4(paste0("Sample Proportion of Lollipops from This Box: ", round(prop_red_orig, 4)), style = "color: #FF4B3E;")
-    )
-  })
-  
-  # Output: Original Sample Visual (Bootstrap)
-  output$original_candy_vis <- renderUI({
-    req(rv$original_sample)
-    N_current <- length(rv$original_sample)
-    vis_candies <- head(rv$original_sample, 100)
-    
-    candy_divs <- lapply(vis_candies, function(candy) {
-      # 1 = Red Candy (🍭), 0 = Green Candy (🍬)
-      emoji <- ifelse(candy == 1, CANDY_RED, CANDY_GREEN)
-      
-      tags$span(
-        class = "candy-emoji",
-        emoji
-      )
-    })
-    
-    tagList(
-      div(candy_divs),
-      if (N_current > 100) {
-        p(paste0("...and ", N_current - 100, " more candies."))
-      }
-    )
-  })
-  
-  # Function to draw one bootstrap resample (with replacement)
-  draw_bootstrap_sample <- function(original_sample, n) {
-    sample(original_sample, size = n, replace = TRUE)
   }
   
-  # Single resample button click
-  observeEvent(input$resample_one_box, {
-    # Check if original sample exists
-    if (is.null(rv$original_sample)) {
-      showNotification("STEP 1 REQUIRED: Please click 'Press to Choose a Random Box of Candy' first!",
-                       duration = 5, type = "error")
-      return()
+  # returns what to put as text in the 2nd panel 
+  ordinal <- function(n) {
+    suffix <- if (n %% 100 %in% 11:13) "th"
+    else if (n %% 10 == 1) "st"
+    else if (n %% 10 == 2) "nd"
+    else if (n %% 10 == 3) "rd"
+    else "th"
+    paste0(n, suffix)
+  }
+  
+  # for the 1st panel. if not pressed (active), default text, otherwise fire off uiOutput
+  output$section1_ui <- renderUI({
+    if (!sample_active()) {
+      div(class = "section-panel",
+          h3("Sample of Carrot Lengths"),
+          p("Press 'Sample Carrots' to generate a sample.")
+      )
+    } else {
+      #switch ensures we use the right estimator 
+      fn <- switch(current_estimator(), "mean" = mean, "median" = median, "minimum" = min)
+      m <- round(fn(sample_data()), 2)
+      div(class = "section-panel",
+          h3("Sample of Carrot Lengths"),
+          tags$p(style = "color: #7c5cbf; font-size: 12px; margin-bottom: 12px;",
+                 paste0("Sample ", tools::toTitleCase(current_estimator()), ": ", m)
+          ),
+          tags$p(style = "color: #7c5cbf; font-size: 12px; margin-bottom: 12px;",
+                 paste0("Sample size: ", length(sample_data()))
+          ),
+          uiOutput("sample_plot")
+      )
     }
-    sample_size <- input$n_sample_ui
-    
-    resample_draw <- draw_bootstrap_sample(rv$original_sample, sample_size)
-    rv$current_resample <- resample_draw
-    prop_red <- sum(resample_draw) / sample_size
-    rv$bootstrap_dist <- rbind(rv$bootstrap_dist, data.frame(prop_red = prop_red))
   })
   
-  # Bulk resampling button click
-  observeEvent(input$resample_many_boxes, {
-    # Check if original sample exists
-    if (is.null(rv$original_sample)) {
-      showNotification("STEP 1 REQUIRED: Please click 'Press to Choose a Random Box of Candy' first!",
-                       duration = 5, type = "error")
-      return()
+  # for 2nd panel, same idea, fires off either consolidated (end) or bootstrap (animation)
+  output$section2_ui <- renderUI({
+    if (!single_bootstrap_active()) {
+      div(class = "section-panel",
+          h3("Bootstrap Sample"),
+          p("Press 'Generate 1 Bootstrap Sample' to sample with replacement from the original.")
+      )
+    } else {
+      fn <- switch(current_estimator(), "mean" = mean, "median" = median, "minimum" = min)
+      m <- round(fn(last_bootstrap_indices()$values), 2)
+      div(class = "section-panel",
+          h3(paste0(ordinal(bootstrap_display_count()), " Bootstrap Sample")),
+          tags$p(
+            style = "color: #6b6459; font-size: 11px; margin-bottom: 4px; font-style: italic;",
+            "Labels represent carrot lengths in centimetres"
+          ),
+          tags$p(
+            id = "bootstrap-mean",
+            #opacity is set as 0 (not visible) until animation done firing
+            style = paste0(
+              "color: #7c5cbf; font-size: 12px; margin-bottom: 4px; transition: opacity 0.5s; opacity: ",
+              if (consolidated_active()) "1" else "0", ";"
+            ),
+            paste0("Bootstrap ", tools::toTitleCase(current_estimator()), ": ", m)
+          ),
+          tags$p(style = "color: #7c5cbf; font-size: 12px; margin-bottom: 12px;",
+                 paste0("Sample size: ", length(sample_data()))
+          ),
+          if (consolidated_active()) uiOutput("consolidated_plot") else uiOutput("bootstrap_plot")
+      )
     }
-    sample_size <- input$n_sample_ui
-    
-    new_resamples <- replicate(input$n_bulk_ui, draw_bootstrap_sample(rv$original_sample, sample_size))
-    new_props <- apply(new_resamples, 2, function(x) sum(x) / sample_size)
-    rv$current_resample <- new_resamples[, input$n_bulk_ui]
-    new_data <- data.frame(prop_red = new_props)
-    rv$bootstrap_dist <- rbind(rv$bootstrap_dist, new_data)
   })
   
-  # Output: Single Resample Proportion Display
-  output$resample_prop_single_ui <- renderUI({
-    req(rv$current_resample)
-    N_current <- length(rv$current_resample)
-    n_red <- sum(rv$current_resample)
-    prop_red <- n_red / N_current
+  # the end state of 2nd panel after animation
+  output$consolidated_plot <- renderUI({
+    # first, ensure that the data exist, or dont fire
+    req(last_bootstrap_indices())
+    idx    <- last_bootstrap_indices()$indices
+    counts <- table(idx)
+    max_val <- 2 * isolate(input$true_average)
+    max_px  <- 50
     
-    div(
-      h4(paste0("Proportion of Lollipops After Sampling With Replacement: ", round(prop_red, 3)), style = "color: #FF4B3E;")
-    )
-  })	
-  
-  # Output for Current Resample Visualization
-  output$resample_candy_vis <- renderUI({
-    req(rv$current_resample)
-    N_current <- length(rv$current_resample)
-    vis_candies <- head(rv$current_resample, 100)
+    # gets each unique carrot and sort in ascending order 
+    unique_idx <- as.integer(names(counts))
+    unique_idx <- unique_idx[order(sample_data()[unique_idx])]
     
-    candy_divs <- lapply(vis_candies, function(candy) {
-      # 1 = Red Candy (🍭), 0 = Green Candy (🍬)
-      emoji <- ifelse(candy == 1, CANDY_RED, CANDY_GREEN)
-      
-      tags$span(
-        class = "candy-emoji",
-        emoji
+    #exact same carrot_divs as before in cand_plot but only iterates over unique carrots, adding counters when count > 1
+    carrot_divs <- lapply(unique_idx, function(i) {
+      h   <- sample_data()[i]
+      px  <- max(12, round((h / max_val) * max_px))
+      cnt <- as.integer(counts[as.character(i)])
+      tags$div(
+        style = "display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; position: relative;",
+        tags$div(
+          style = paste0("font-size: ", px, "px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));"),
+          "🥕"
+        ),
+        if (cnt > 1) tags$div(
+          style = "position: absolute; top: 0; right: 0; background: #7c5cbf; color: white; font-size: 9px; font-weight: bold; border-radius: 8px; padding: 1px 4px; line-height: 1.4;",
+          paste0("x", cnt)
+        ),
+        tags$div(
+          style = "font-size: 11px; font-weight: bold; color: #2d2a24;",
+          round(h, 2)
+        )
       )
     })
     
-    tagList(
-      div(candy_divs),
-      if (N_current > 100) {
-        p(paste0("...and ", N_current - 100, " more candies."))
-      }
-    )
+    grid_id <- "consol-grid"
+    carrot_grid(grid_id, carrot_divs)
   })
   
-  # Output: Bootstrap Distribution Stats (UPDATED CONTENT)
-  output$bootstrap_stats_ui <- renderUI({
-    req(rv$original_sample)
-    n_resamples <- nrow(rv$bootstrap_dist)
-    mean_prop_orig <- sum(rv$original_sample) / length(rv$original_sample)
-    
-    
-    div(
-      h5(paste("Total Resamples:", n_resamples)), # Changed to show actual count from rv$bootstrap_dist
-      h5(paste("Sample Size:", input$n_sample_ui)),
-      h5(paste("Original Sample Proportion:", round(sum(rv$original_sample) / length(rv$original_sample), 3)), style = "color: red"),
-      h5(paste("Mean of Bootstrap Sample Proportions:", round(mean( rv$bootstrap_dist$prop_red), 3)), style = "color: blue")
+  # governs display in 3rd panel, first the default text then actual plot
+  output$section3_ui <- renderUI({
+    pop_stat <- switch(current_estimator(),
+                       "mean"    = input$true_average,
+                       "median"  = input$true_average,
+                       "minimum" = 0
     )
+    fn <- switch(current_estimator(), "mean" = mean, "median" = median, "minimum" = min)
+    if (!bootstrap_active()) {
+      div(class = "section-panel",
+          h3("Bootstrap Means"),
+          p("Press 'Generate 1000 Bootstrap Samples' to begin building the distribution.")
+      )
+    } else {
+      div(class = "section-panel",
+          tags$div(
+            style = "display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #d4cdbf; padding-bottom: 10px; margin-bottom: 16px;",
+            h3(style = "margin: 0; border: none; padding: 0;", "Bootstrap Distribution"),
+            
+            # makes the toggle in top right within header (custom) composed of 
+            # hidden checkbox, with opacity 0, but is underlying R object
+            # styled track (background - pill) and thumb (circle that moves) with CSS that control what happen wehn pressed/toggled
+            if (bootstrap_active()) tags$label(
+              style = "display: flex; align-items: center; gap: 8px; font-size: 12px; color: #6b6459; cursor: pointer;",
+              tags$div(
+                style = "position: relative; width: 36px; height: 20px; flex-shrink: 0;",
+                tags$input(
+                  type  = "checkbox",
+                  id    = "toggle_clt",
+                  style = "opacity: 0; width: 0; height: 0; position: absolute;",
+                  checked = if (show_clt_curve()) NA else NULL
+                ),
+                tags$div(
+                  class = "toggle-track",
+                  style = paste0(
+                    "position: absolute; top: 0; left: 0; right: 0; bottom: 0;",
+                    "background-color: ", if (show_clt_curve()) "#7c5cbf" else "#d4cdbf", ";",
+                    "border-radius: 20px; transition: background 0.2s; cursor: pointer;"
+                  )
+                ),
+                tags$div(
+                  class = "toggle-thumb",
+                  style = paste0(
+                    "position: absolute; top: 3px; left: 3px;",
+                    "width: 14px; height: 14px; background: white;",
+                    "border-radius: 50%; transition: transform 0.2s; pointer-events: none;",
+                    "transform: ", if (show_clt_curve()) "translateX(16px)" else "translateX(0)", ";"
+                  )
+                )
+              ),
+              "Sampling Distribution"
+            )
+          ),
+          #display the number of samples
+          tags$p(style = "color: #7c5cbf; font-size: 13px; margin-bottom: 12px;",
+                 paste0(length(computed_means()), " bootstrap samples")
+          ),
+          # the plot call is fired, and then the legend is rendered separately beneath
+          if (length(bootstrap_means()) > 0) tagList(
+            plotOutput("bootstrap_hist", height = "250px"),
+            tags$div(
+              style = "display: flex; gap: 24px; margin-top: 10px; font-size: 13px; flex-wrap: wrap;",
+              tags$div(
+                style = "display: flex; align-items: center; gap: 8px;",
+                tags$div(style = "width: 24px; border-top: 2px dashed #E69F00;"),
+                tags$span(style = "color: #6b6459;",
+                          paste0("Mean of Bootstrap ", tools::toTitleCase(current_estimator()), "s: ", round(mean(computed_means()), 2))
+                )
+              ),
+              tags$div(
+                style = "display: flex; align-items: center; gap: 8px;",
+                tags$div(style = "width: 24px; border-top: 2px dashed #CC79A7;"),
+                tags$span(style = "color: #6b6459;",
+                          paste0("Population ", tools::toTitleCase(current_estimator()), ": ", round(pop_stat, 2))
+                )
+              ),
+              tags$div(
+                style = "display: flex; align-items: center; gap: 8px;",
+                tags$div(style = "width: 24px; border-top: 2px dashed #56B4E9;"),
+                tags$span(style = "color: #6b6459;",
+                          paste0("Sample ", tools::toTitleCase(current_estimator()), ": ", round(fn(isolate(sample_data())), 2))
+                )
+              )
+            )
+          )
+      )
+    }
   })
   
-  
-  # Output: Bootstrap Distribution Histogram
-  output$bootstrap_hist_plot <- renderPlot({
-    # FIX: Change the minimum requirement from >= 20 to > 0 (or >= 1) to allow single-sample plotting.
-    req(nrow(rv$bootstrap_dist) > 0)
+  # outputs the actual histogram plot
+  output$bootstrap_hist <- renderPlot({
+    # guards if no means yet (but will plot with 1)
+    req(length(computed_means()) > 0)
+    means     <- computed_means()
+
+    pop_stat <- switch(isolate(current_estimator()),
+                       "mean"    = isolate(input$true_average),
+                       "median"  = isolate(input$true_average),
+                       "minimum" = 0
+    )
+    fn <- switch(isolate(current_estimator()), "mean" = mean, "median" = median, "minimum" = min)
+    # control bin width through sample max/min. and get histogram bin values
+    samp_min  <- floor(min(means, mean(means), pop_stat, fn(isolate(sample_data()))))
+    samp_max  <- ceiling(max(means, mean(means), pop_stat, fn(isolate(sample_data()))))
+    bin_width <- (samp_max - samp_min) / 40
+    h_info <- hist(means, plot = FALSE, breaks = seq(samp_min, samp_max, by = bin_width))
     
-    prop_data <- rv$bootstrap_dist$prop_red
+    # make the curve for the true sampling dist with formula (from uniform)
+    true_mean <- isolate(input$true_average)
+    true_max  <- 2 * true_mean
+    n_samp    <- length(isolate(sample_data()))
+    clt_sd    <- (true_max / sqrt(12)) / sqrt(n_samp)
+    x_seq <- seq(switch(isolate(current_estimator()), "minimum" = 0, samp_min), samp_max, length.out = 300)
     
-    if(input$n_sample_ui <= 10){
-      usebinwidth = 0.1
-    }else if(input$n_sample_ui <= 25){
-      usebinwidth = 0.05
-    }else{
-      usebinwidth = 0.01
+    # plot max based on hist and curve
+    y_curve <- switch(isolate(current_estimator()),
+                      "mean"    = dnorm(x_seq, mean = true_mean, sd = clt_sd),
+                      "median"  = { k <- ceiling(n_samp / 2); dbeta(x_seq / true_max, k, n_samp - k + 1) / true_max },
+                      "minimum" = n_samp * (1 - x_seq / true_max)^(n_samp - 1) / true_max
+    )
+    y_max <- max(h_info$density, y_curve) * 1.2
+    
+    # make the histogram manually
+    par(bg = "#ede8de", mar = c(4, 4, 1, 1))
+    hist(means,
+         col      = adjustcolor("#7c5cbf", alpha.f = 0.2),
+         border   = "#f5f0e8",
+         main     = "",
+         xlab     = paste0("Bootstrap ", tools::toTitleCase(isolate(current_estimator()))),
+         ylab     = "Density",
+         col.lab  = "#6b6459",
+         col.axis = "#6b6459",
+         xaxt = 'n',
+         breaks = 40,
+         #breaks   = seq(samp_min, samp_max, by = bin_width),
+         xlim     = c(switch(isolate(current_estimator()), "minimum" = 0, samp_min), samp_max),
+         ylim     = c(0, y_max),
+         freq     = FALSE
+    )
+    # add segments for means
+    segments(x0 = round(mean(means), 2),                  y0 = 0, y1 = y_max, col = "#E69F00", lwd = 6, lty = 2)
+    segments(x0 = round(pop_stat, 2),  y0 = 0, y1 = y_max, col = "#CC79A7", lwd = 2, lty = 3)
+    segments(x0 = round(fn(isolate(sample_data())), 2), y0 = 0, y1 = y_max, col = "#56B4E9", lwd = 2, lty = 4)
+    
+    # show the sampling dist curve if toggled
+    if (show_clt_curve()) {
+      lines(x_seq, y_curve,
+            col = adjustcolor("#2d2a24", alpha.f = 0.5), lwd = 2, lty = 1)
     }
     
-    # Get the original sample's proportion
-    mean_prop_orig <- sum(rv$original_sample) / length(rv$original_sample)
-    
-    p <- ggplot(rv$bootstrap_dist, aes(x = prop_red)) +
-      xlim(0,1) +
-      geom_histogram(binwidth = usebinwidth, fill = "grey", color = "white", alpha = 0.8) +
-      
-      # Change to use aes() and guide for legend
-      geom_vline(aes(xintercept = mean_prop_orig, linetype = "Original Sample Proportion", color = "Original Sample Proportion"), size = 0.5) +
-      # Line for Mean of Bootstrap Proportions (Only plot if we have at least 1 sample)
-      geom_vline(aes(xintercept = mean(prop_data), linetype = "Mean of Bootstrap Proportions", color = "Mean of Bootstrap Proportions"), size = 0.5) +
-      # Use scale_color/linetype_manual for legend
-      scale_color_manual(name = "Legend",
-                         values = LINE_COLORS[c("Original Sample Proportion", "Mean of Bootstrap Proportions")]) +
-      scale_linetype_manual(name = "Legend",
-                            values = LINE_LINETYPES[c("Original Sample Proportion", "Mean of Bootstrap Proportions")]) +
-      
-      theme_minimal(base_size = 15) +
-      labs(
-        x = "Proportion of Lollipops in Bootstrap Sample",
-        y = "Frequency"
-      ) +
-      # Annotations for main lines
-      annotate("text", x = mean_prop_orig, y = Inf,
-               label = paste0(round(mean_prop_orig, 3)),
-               vjust = 2, hjust = 1.05, color = "red") +
-      # Only show mean annotation if there are resamples
-      if (length(prop_data) > 0) {
-        annotate("text", x = mean(prop_data), y = Inf,
-                 label = paste0(round(mean(prop_data), 3)),
-                 vjust = 2.5, hjust = -0.02, color = "blue")
-      } else {
-        NULL
-      }
-    
-    # Check if the user selected the 95% Plausible Range
-    if (input$show_plausible_range) {
-      if (length(prop_data) >= 20) { # Keep 20 as the threshold for CI calculation
-        # Calculate the 95% Plausible Range (Percentile Method)
-        ci_lower <- quantile(prop_data, 0.025)
-        ci_upper <- quantile(prop_data, 0.975)
-        
-        # Add the Plausible Range visualization to the plot
-        p <- p +
-          # Lower CI boundary
-          geom_vline(xintercept = ci_lower, linetype = "dotdash", color = COLOR_CI, size = 1) +
-          # Upper CI boundary
-          geom_vline(xintercept = ci_upper, linetype = "dotdash", color = COLOR_CI, size = 1) +
-          
-          # Add annotation for the range
-          annotate("rect", xmin = ci_lower, xmax = ci_upper, ymin = -Inf, ymax = Inf,
-                   fill = COLOR_CI, alpha = 0.1) +
-          
-          # Annotate the CI values
-          annotate("text", x = ci_lower, y = max(ggplot_build(p)$data[[1]]$count) * 0.9,
-                   label = paste0("2.5th quantile: ", round(ci_lower, 3)), vjust = 20, hjust = 1.1, color = COLOR_CI) +
-          annotate("text", x = ci_upper, y = max(ggplot_build(p)$data[[1]]$count) * 0.9,
-                   label = paste0("97.5th quantile: ", round(ci_upper, 3)), vjust = 20, hjust = -0.1, color = COLOR_CI) +
-          annotate("text", x = (ci_lower + ci_upper) / 2, y = max(ggplot_build(p)$data[[1]]$count) * 0.8,
-                   label = "", vjust = 0.5, color = COLOR_CI, fontface = "bold")
-        
-      } else {
-        # Notification if too few resamples for CI
-        showNotification("Need at least 20 resamples to calculate the 95% Plausible Range.",
-                         duration = 3, type = "warning")
-      }
-    }
-    
-    return(p)
-  })
+    # manually set ticks (10ish equidistant)
+    tick_step  <- max(1, round((samp_max - samp_min) / 10))
+    tick_at    <- pretty(seq(samp_min, samp_max, by = tick_step), n = 10)
+    axis(1, at = seq(samp_min, samp_max, by = 1), labels = FALSE, tck = -0.02, col = "#6b6459")
+    axis(1, at = tick_at, labels = TRUE, tck = -0.04, col = "#6b6459", col.axis = "#6b6459")
+  }, bg = "#ede8de")
+  
+  output$sample_plot    <- candy_plot(sample_data)
+  output$bootstrap_plot <- candy_plot(last_bootstrap_indices, animate = TRUE)
   
 }
 
-# --- Run the application ---
 shinyApp(ui = ui, server = server)
