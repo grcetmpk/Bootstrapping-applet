@@ -84,26 +84,45 @@ ui <- fluidPage(
         display: none !important;
       }
       
-      #sample_btn, #bootstrap_btn, #bootstrap_1000_btn,
+      /* Target button wrappers */
+      #sample_btn, #bootstrap_btn, #bootstrap_1000_btn, #reset_btn,
       #sample_btn:focus, #sample_btn:active, #sample_btn:focus-visible,
       #bootstrap_btn:focus, #bootstrap_btn:active, #bootstrap_btn:focus-visible,
-      #bootstrap_1000_btn:focus, #bootstrap_1000_btn:active, #bootstrap_1000_btn:focus-visible {
+      #bootstrap_1000_btn:focus, #bootstrap_1000_btn:active, #bootstrap_1000_btn:focus-visible,
+      #reset_btn:focus, #reset_btn:active, #reset_btn:focus-visible {
         outline: none !important;
         box-shadow: none !important;
+        filter: none !important;
+        transition: all 0.25s ease !important;
+      }
+      
+      #sample_btn, #bootstrap_btn, #bootstrap_1000_btn {
         color: #7c5cbf !important;
-        filter: none !important;
       }
       
-      #reset_btn, #reset_btn:focus, #reset_btn:active, #reset_btn:focus-visible {
-        outline: none !important;
-        box-shadow: none !important;
+      #reset_btn {
         color: #c0392b !important;
-        filter: none !important;
       }
       
+      /* Hover effects for purple buttons */
+      #sample_btn:hover:not(:disabled):not([disabled]),
+      #bootstrap_btn:hover:not(:disabled):not([disabled]),
+      #bootstrap_1000_btn:hover:not(:disabled):not([disabled]) {
+        background-color: #ddd1f0 !important;
+        border-color: #6b5aad !important;
+      }
+      
+      /* Hover effects for reset button */
+      #reset_btn:hover:not(:disabled):not([disabled]) {
+        background-color: #ffe8e6 !important;
+        border-color: #a02d20 !important;
+      }
+      
+      /* Disabled state */
       #sample_btn:disabled, #sample_btn[disabled],
       #bootstrap_btn:disabled, #bootstrap_btn[disabled],
-      #bootstrap_1000_btn:disabled, #bootstrap_1000_btn[disabled] {
+      #bootstrap_1000_btn:disabled, #bootstrap_1000_btn[disabled],
+      #reset_btn:disabled, #reset_btn[disabled] {
         opacity: 0.3 !important;
         cursor: not-allowed !important;
       }
@@ -226,6 +245,17 @@ ui <- fluidPage(
         color: #2d2a24;
       }
       
+      /* Hover styles for help buttons (Tutorial and About Bootstrap Sampling) */
+      #tutorial_btn, #info_btn {
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+      }
+      
+      #tutorial_btn:hover, #info_btn:hover {
+        background-color: #ddd1f0 !important;
+        border-color: #6b5aad !important;
+        color: #5a4a9a !important;
+      }
+      
     "))
   ),
   
@@ -339,21 +369,24 @@ ui <- fluidPage(
               sliderInput("sample_size", "Sample Size",
                           min = 10, max = 75, value = 30, step = 1),
               sliderInput("true_average", "Population Mean",
-                          min = 5, max = 25, value = 15, step = 0.1)
+                          min = 5, max = 25, value = 15, step = 0.1),
+              selectInput("estimator", label = "Esimator",
+                          choices = list("Mean" = "mean", "Median" = "median", "Minimum" = "minimum"),
+                          selected = "mean")
           ),
           div(class = "sidebar-divider"),
           actionButton("sample_btn", "Sample Carrots",
                        class = "sidebar-item active",
-                       style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal; margin-bottom: 8px;"
+                       style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal; margin-bottom: 8px; transition: all 0.2s ease !important;"
           ), actionButton("bootstrap_btn", "Generate 1 Bootstrap Sample",
-                       class = "sidebar-item active",
-                       style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal; margin-bottom: 8px;"
+                          class = "sidebar-item active",
+                          style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal; margin-bottom: 8px; transition: all 0.2s ease !important;"
           ), actionButton("bootstrap_1000_btn", "Generate 1000 Bootstrap Samples",
-                       class = "sidebar-item active",
-                       style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal; margin-bottom: 8px;"
+                          class = "sidebar-item active",
+                          style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal; margin-bottom: 8px; transition: all 0.2s ease !important;"
           ), actionButton("reset_btn", "Reset",
-                       class = "sidebar-item",
-                       style = "width: 100%; text-align: left; background-color: #f5e6e6 !important; border: 1px solid #c0392b !important; white-space: normal; margin-bottom: 8px; color: #c0392b !important;"
+                          class = "sidebar-item",
+                          style = "width: 100%; text-align: left; background-color: #f5e6e6 !important; border: 1px solid #c0392b !important; white-space: normal; margin-bottom: 8px; color: #c0392b !important; transition: all 0.2s ease !important;"
           ),
           div(class = "sidebar-divider"),
           tags$div(
@@ -367,25 +400,17 @@ ui <- fluidPage(
                          inline = TRUE)
           ),
           div(class = "sidebar-divider"),
-          tags$div(
-            style = "padding: 0px;",
-            tags$label(
-              style = "color: #6b6459; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;",
-              "Estimator"),
-            selectInput("estimator", label = NULL,
-                        choices = list("Mean" = "mean", "Median" = "median", "Minimum" = "minimum"),
-                        selected = "mean")
-          ),
+          div(class = "sidebar-title", "Help"),
           tags$div(
             #style = "position: absolute; bottom: 12px; left: 16px; right: 16px;",
             style = "margin-top: auto; padding-top: 16px;",
             tags$button(
               id = "tutorial_btn", "Tutorial",
-              style = "width: 100%; padding: 6px 10px; border-radius: 6px; background-color: #1b3a6b; color: #ffffff; border: 1px solid #1b3a6b; font-size: 12px; font-family: Georgia, serif; cursor: pointer; text-align: left; margin-top: 4px;margin-bottom: 4px;"
+              style = "width: 100%; padding: 6px 10px; border-radius: 6px; background-color: #e8e0f5; color: #7c5cbf; border: 1px solid #1b3a6b; font-size: 12px; font-family: Georgia, serif; cursor: pointer; text-align: left; margin-top: 4px;margin-bottom: 4px;"
             ),
             tags$button(
               id = "info_btn", "About Bootstrap Sampling",
-              style = "width: 100%; padding: 6px 10px; border-radius: 6px; background-color: #1b3a6b; color: #ffffff; border: 1px solid #1b3a6b; font-size: 12px; font-family: Georgia, serif; cursor: pointer; text-align: left;"
+              style = "width: 100%; padding: 6px 10px; border-radius: 6px; background-color: #e8e0f5; color: #7c5cbf; border: 1px solid #1b3a6b; font-size: 12px; font-family: Georgia, serif; cursor: pointer; text-align: left;"
             )
           )
       ),
@@ -399,8 +424,8 @@ ui <- fluidPage(
           ),
           tags$p(
             style = "color: #6b6459; font-size: 11px; margin-top: 4px;",
-            "Developed by Justin Zhang and Grace Tompkins at the ",
-            tags$a("Click here for GitHub Repo",
+            "Developed by Justin Zhang and Grace Tompkins at the University of British Columbia.",
+            tags$a("Click here for GitHub Repo.",
                    href = "https://github.com/grcetmpk/Bootstrapping-applet.git",
                    target = "_blank",  #opens new tab
                    style = "color: #7c5cbf;")
@@ -798,7 +823,7 @@ server <- function(input, output, session) {
     if (!sample_active()) {
       div(class = "section-panel",
           h3("Sample of Carrot Lengths"),
-          p("Press 'Sample Carrots' to generate a sample.")
+          p("Press 'Sample Carrots' to generate a sample. Numbers displayed represent the carrot lengths in centimetres (cm).")
       )
     } else {
       #switch ensures we use the right estimator 
@@ -822,17 +847,13 @@ server <- function(input, output, session) {
     if (!single_bootstrap_active()) {
       div(class = "section-panel",
           h3("Bootstrap Sample"),
-          p("Press 'Generate 1 Bootstrap Sample' to sample with replacement from the original.")
+          p("Press 'Generate 1 Bootstrap Sample' to sample with replacement from the original sample, or press 'Generate 1000 Bootstrap Samples' to sample with replacement 1000 times from the original sample.")
       )
     } else {
       fn <- switch(current_estimator(), "mean" = mean, "median" = median, "minimum" = min)
       m <- round(fn(last_bootstrap_indices()$values), 2)
       div(class = "section-panel",
           h3(paste0(ordinal(bootstrap_display_count()), " Bootstrap Sample")),
-          tags$p(
-            style = "color: #6b6459; font-size: 11px; margin-bottom: 4px; font-style: italic;",
-            "Labels represent carrot lengths in centimetres"
-          ),
           tags$p(
             id = "bootstrap-mean",
             #opacity is set as 0 (not visible) until animation done firing
@@ -899,9 +920,7 @@ server <- function(input, output, session) {
     fn <- switch(current_estimator(), "mean" = mean, "median" = median, "minimum" = min)
     if (!bootstrap_active()) {
       div(class = "section-panel",
-          h3("Bootstrap Means"),
-          p("Press 'Generate 1000 Bootstrap Samples' to begin building the distribution.")
-      )
+          h3("Bootstrap Means")      )
     } else {
       div(class = "section-panel",
           tags$div(
@@ -983,7 +1002,7 @@ server <- function(input, output, session) {
     # guards if no means yet (but will plot with 1)
     req(length(computed_means()) > 0)
     means     <- computed_means()
-
+    
     pop_stat <- switch(isolate(current_estimator()),
                        "mean"    = isolate(input$true_average),
                        "median"  = isolate(input$true_average),
