@@ -15,16 +15,16 @@ The farmer has offered you a random sample of 30 carrots.
 
 Configure the app to have the following settings:
 
-**Sample Size:** 30
-**Population Mean:** 15 (cm)
-**Estimator:** Mean
-**Animation Speed:** 1x
+* **Sample Size:** 30
+* **Population Mean:** 15 (cm)
+* **Estimator:** Mean
+* **Animation Speed:** 1x
 
 ### Step 2: Take a Random Sample
 
 Press the **Sample Carrots** button. The carrots available for you to use in your analysis will appear! Note the sample mean that outputs in the sample box.
 
-## Step 3: Take One Bootstrap Sample
+### Step 3: Take One Bootstrap Sample
 
 Press the **Generate 1 Bootstrap Sample** button. This will sample 30 carrots (with replacement) from your original sample. Record the bootstrap mean here: _______________. 
 
@@ -33,7 +33,7 @@ Press the **Generate 1 Bootstrap Sample** button. This will sample 30 carrots (w
 1. Were any carrots selected more than once? Were any carrots not selected at all?
 2. What is the mean of the bootstrap sample? Is this similar or dissimilar from our original sample mean? Is this similar or dissimilar from our population mean? 
 
-## Step 4: Take Another Bootstrap Sample
+### Step 4: Take Another Bootstrap Sample
 
 Press the **Generate 1 Bootstrap Sample** button again. This will sample 30 carrots (with replacement) from your original sample once more. Record the bootstrap mean here: _________.
 
@@ -41,9 +41,13 @@ Press the **Generate 1 Bootstrap Sample** button again. This will sample 30 carr
 
 3. What is the mean of this new bootstrap sample? How does it compare to the first bootstrap mean?  
 
-## Step 5: Take Another 1000 Bootstrap Samples
+### Step 5: Take Another 1000 Bootstrap Samples
 
-Press the **Generate 1000 Bootstrap Sample** button again. This will sample 30 carrots (with replacement) from your original sample 1000 more times. 
+Press the **Generate 1000 Bootstrap Sample** button again. This will sample 30 carrots (with replacement) from your original sample 1000 more times. Look at the plot of the bootstrap distribution. 
 
+**Discuss with a peer the following questions**: 
 
+4. Where is the center of the bootstrap distribution? Is it close to the population mean, or the original sample mean? 
+
+5. Press the toggle to display the sampling distribution. How do the sampling and bootstrap distribution compare? How are they similar or different?
 
