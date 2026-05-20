@@ -110,6 +110,7 @@ ui <- fluidPage(
       #bootstrap_1000_btn:hover:not(:disabled):not([disabled]) {
         background-color: #ddd1f0 !important;
         border-color: #6b5aad !important;
+        color: #5a4a9a !important;
       }
       
       /* Hover effects for reset button */
@@ -403,7 +404,7 @@ ui <- fluidPage(
                           style = "width: 100%; text-align: left; background-color: #f5e6e6 !important; border: 1px solid #c0392b !important; white-space: normal; margin-bottom: 8px; color: #c0392b !important; transition: all 0.2s ease !important;"
           ),
           div(class = "sidebar-divider"),
-
+          
           div(class = "sidebar-title", "Help",   style = "margin-top: auto;"),
           tags$div(
             style = "margin-top: 10px;",
@@ -976,21 +977,25 @@ server <- function(input, output, session) {
               style = "display: flex; gap: 24px; margin-top: 10px; font-size: 13px; flex-wrap: wrap;",
               tags$div(
                 style = "display: flex; align-items: center; gap: 8px;",
-                tags$div(style = "width: 24px; border-top: 2px dashed #E69F00;"),
+                tags$div(style = "width: 24px; border-top: 4px dashed #E69F00;"),
                 tags$span(style = "color: #6b6459;",
                           paste0("Mean of Bootstrap ", tools::toTitleCase(current_estimator()), "s: ", round(mean(computed_means()), 2))
                 )
               ),
               tags$div(
                 style = "display: flex; align-items: center; gap: 8px;",
-                tags$div(style = "width: 24px; border-top: 2px dashed #CC79A7;"),
+                tags$div(style = "width: 24px; border-top: 2px dotted #CC79A7;"),
                 tags$span(style = "color: #6b6459;",
                           paste0("Population ", tools::toTitleCase(current_estimator()), ": ", round(pop_stat, 2))
                 )
               ),
               tags$div(
                 style = "display: flex; align-items: center; gap: 8px;",
-                tags$div(style = "width: 24px; border-top: 2px dashed #56B4E9;"),
+                tags$div(style = "width: 24px; 
+           height: 2px; 
+           background-image: linear-gradient(to right, #56B4E9 15%, transparent 15%, transparent 35%, #56B4E9 35%, #56B4E9 80%, transparent 80%); 
+           background-size: 16px 2px; 
+           background-repeat: repeat-x;"),
                 tags$span(style = "color: #6b6459;",
                           paste0("Sample ", tools::toTitleCase(current_estimator()), ": ", round(fn(isolate(sample_data())), 2))
                 )
