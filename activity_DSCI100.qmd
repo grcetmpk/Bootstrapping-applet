@@ -1,0 +1,7 @@
+---
+title: "Bootstrapping Activity: DSCI 100"
+format: html
+---
+
+A farmer has been tending to a large field of carrots and would like to evaluate their growth. The farmer has tasked you with evaluating the growth of the carrots from a random sample of their carrots!
+

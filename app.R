@@ -20,7 +20,7 @@ ui <- fluidPage(
       /* Sidebar. Sets the sidebar look (override base). Padding, height make it span full 
       column. align-self makes it distinct from main. position keeps it in view, no scroll.*/
       .sidebar {
-        width: 250px;
+        width: 330px;
         min-width: 200px;
         background-color: #ede8de;
         border-right: 1px solid #d4cdbf;
@@ -374,7 +374,21 @@ ui <- fluidPage(
                           choices = list("Mean" = "mean", "Median" = "median", "Minimum" = "minimum"),
                           selected = "mean")
           ),
+          tags$div(
+            style = "padding: 5px;",
+            tags$label(
+              style = "color: #6b6459; font-size: 12px; letter-spacing: 0.05em; display: block; margin-bottom: 8px;",
+              "  Animation Speed"),
+            radioButtons("anim_speed", label = NULL,
+                         choices = list("1x" = 1000, "2x" = 400, "5x" = 200),
+                         selected = 1000,
+                         inline = TRUE)
+          ),
           div(class = "sidebar-divider"),
+          div(class = "sidebar-title", "App Controls"),
+          tags$div(
+            style = "padding: 5px;"
+          ),
           actionButton("sample_btn", "Sample Carrots",
                        class = "sidebar-item active",
                        style = "width: 100%; text-align: left; background-color: #e8e0f5 !important; border: 1px solid #7c5cbf !important; white-space: normal; margin-bottom: 8px; transition: all 0.2s ease !important;"
@@ -389,28 +403,17 @@ ui <- fluidPage(
                           style = "width: 100%; text-align: left; background-color: #f5e6e6 !important; border: 1px solid #c0392b !important; white-space: normal; margin-bottom: 8px; color: #c0392b !important; transition: all 0.2s ease !important;"
           ),
           div(class = "sidebar-divider"),
+
+          div(class = "sidebar-title", "Help",   style = "margin-top: auto;"),
           tags$div(
-            style = "padding: 0px;",
-            tags$label(
-              style = "color: #6b6459; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;",
-              "Animation Speed"),
-            radioButtons("anim_speed", label = NULL,
-                         choices = list("1x" = 1000, "2x" = 400, "5x" = 200),
-                         selected = 1000,
-                         inline = TRUE)
-          ),
-          div(class = "sidebar-divider"),
-          div(class = "sidebar-title", "Help"),
-          tags$div(
-            #style = "position: absolute; bottom: 12px; left: 16px; right: 16px;",
-            style = "margin-top: auto; padding-top: 16px;",
+            style = "margin-top: 10px;",
             tags$button(
               id = "tutorial_btn", "Tutorial",
-              style = "width: 100%; padding: 6px 10px; border-radius: 6px; background-color: #e8e0f5; color: #7c5cbf; border: 1px solid #1b3a6b; font-size: 12px; font-family: Georgia, serif; cursor: pointer; text-align: left; margin-top: 4px;margin-bottom: 4px;"
+              style = "width: 100%; padding: 7px 10px; border-radius: 6px; background-color: #e8e0f5; color: #7c5cbf; border: 1px solid #7c5cbf; font-size: 14px; font-family: Georgia, serif; cursor: pointer; text-align: left; margin-top: 4px;margin-bottom: 4px;"
             ),
             tags$button(
               id = "info_btn", "About Bootstrap Sampling",
-              style = "width: 100%; padding: 6px 10px; border-radius: 6px; background-color: #e8e0f5; color: #7c5cbf; border: 1px solid #1b3a6b; font-size: 12px; font-family: Georgia, serif; cursor: pointer; text-align: left;"
+              style = "width: 100%; padding: 7px 10px; border-radius: 6px; background-color: #e8e0f5; color: #7c5cbf; border: 1px solid #7c5cbf; font-size: 14px; font-family: Georgia, serif; cursor: pointer; text-align: left;"
             )
           )
       ),
@@ -463,7 +466,8 @@ ui <- fluidPage(
         tags$p("Starting from your original sample of n observations, a bootstrap sample is created by drawing n values at random with replacement — meaning the same observation can be picked multiple times."),
         tags$p("Each bootstrap sample will differ slightly from the original. By computing the mean of each bootstrap sample and repeating this many times, you build up a distribution of bootstrap means."),
         tags$p("This distribution approximates the sampling distribution of the mean — telling you how much your sample mean would vary if you repeated the study. It's a powerful way to quantify uncertainty without needing more data.")
-      )
+      ),
+      
   )
 )
 
