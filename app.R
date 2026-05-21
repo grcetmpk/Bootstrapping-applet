@@ -498,7 +498,7 @@ server <- function(input, output, session) {
   show_clt_curve           <- reactiveVal(FALSE)  #whether to hyperimpose curve
   
   computed_means <- reactive({
-    req(length(bootstrap_means()) > 0)
+    req(length(bootstrap_samples()) > 0)
     est <- current_estimator()
     fn <- switch(est,
                  "mean"    = mean,
@@ -1009,9 +1009,9 @@ server <- function(input, output, session) {
   # outputs the actual histogram plot
   output$bootstrap_hist <- renderPlot({
     # guards if no means yet (but will plot with 1)
-    req(length(computed_means()) > 0)
+    req(length(bootstrap_means()) > 0)
     means     <- computed_means()
-    
+
     pop_stat <- switch(isolate(current_estimator()),
                        "mean"    = isolate(input$true_average),
                        "median"  = isolate(input$true_average),
@@ -1050,9 +1050,8 @@ server <- function(input, output, session) {
          col.lab  = "#6b6459",
          col.axis = "#6b6459",
          xaxt = 'n',
-         breaks = 40,
-         #breaks   = seq(samp_min, samp_max, by = bin_width),
-         xlim     = c(switch(isolate(current_estimator()), "minimum" = 0, samp_min), samp_max),
+         breaks   = seq(samp_min, samp_max, by = bin_width),
+         xlim     = c(samp_min, samp_max),
          ylim     = c(0, y_max),
          freq     = FALSE
     )
