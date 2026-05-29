@@ -316,6 +316,18 @@ ui <- fluidPage(
         thumb.style.transform = 'translateX(0)';
       }
     });
+    $(document).on('change', '#toggle_ci', function() {
+      var cb = this;
+      var track = cb.parentNode.querySelector('.toggle-track-ci');
+      var thumb = cb.parentNode.querySelector('.toggle-thumb-ci');
+      if (cb.checked) {
+        track.style.backgroundColor = '#7c5cbf';
+        thumb.style.transform = 'translateX(16px)';
+      } else {
+        track.style.backgroundColor = '#d4cdbf';
+        thumb.style.transform = 'translateX(0)';
+      }
+    });
     $(document).on('click', '#info_btn', function() {
       $('#info_panel').toggleClass('open');
     });
@@ -495,7 +507,8 @@ server <- function(input, output, session) {
   consolidated_active     <- reactiveVal(FALSE) #switch between animation and final view
   animation_pending       <- reactiveVal(FALSE)  #blocks EBD from updating until sample
   bootstrap_display_count <- reactiveVal(0)  #total samples drawn, displayed sec2,3
-  show_clt_curve           <- reactiveVal(FALSE)  #whether to hyperimpose curve
+  show_clt_curve          <- reactiveVal(FALSE)  #whether to hyperimpose curve
+  show_ci                 <- reactiveVal(FALSE)   #whether to include plausible range
   
   computed_means <- reactive({
     req(length(bootstrap_samples()) > 0)
@@ -564,6 +577,11 @@ server <- function(input, output, session) {
   #when sampling dist button toggled
   observeEvent(input$toggle_clt, {
     show_clt_curve(isTRUE(input$toggle_clt))
+  }, ignoreInit = TRUE)
+  
+  #when plausible range button toggled
+  observeEvent(input$toggle_ci, {
+    show_ci(isTRUE(input$toggle_ci))
   }, ignoreInit = TRUE)
   
   #to reset everythin
@@ -964,6 +982,38 @@ server <- function(input, output, session) {
                 )
               ),
               "Sampling Distribution"
+            ),
+            
+            #same toggle as above
+            if (bootstrap_active()) tags$label(
+              style = "display: flex; align-items: center; gap: 8px; font-size: 12px; color: #6b6459; cursor: pointer;",
+              tags$div(
+                style = "position: relative; width: 36px; height: 20px; flex-shrink: 0;",
+                tags$input(
+                  type  = "checkbox",
+                  id    = "toggle_ci",
+                  style = "opacity: 0; width: 0; height: 0; position: absolute;",
+                  checked = if (show_ci()) NA else NULL
+                ),
+                tags$div(
+                  class = "toggle-track-ci",
+                  style = paste0(
+                    "position: absolute; top: 0; left: 0; right: 0; bottom: 0;",
+                    "background-color: ", if (show_ci()) "#7c5cbf" else "#d4cdbf", ";",
+                    "border-radius: 20px; transition: background 0.2s; cursor: pointer;"
+                  )
+                ),
+                tags$div(
+                  class = "toggle-thumb-ci",
+                  style = paste0(
+                    "position: absolute; top: 3px; left: 3px;",
+                    "width: 14px; height: 14px; background: white;",
+                    "border-radius: 50%; transition: transform 0.2s; pointer-events: none;",
+                    "transform: ", if (show_ci()) "translateX(16px)" else "translateX(0)", ";"
+                  )
+                )
+              ),
+              "95% Plausibel Range"
             )
           ),
           #display the number of samples
@@ -991,13 +1041,18 @@ server <- function(input, output, session) {
               ),
               tags$div(
                 style = "display: flex; align-items: center; gap: 8px;",
-                tags$div(style = "width: 24px; 
-           height: 2px; 
-           background-image: linear-gradient(to right, #56B4E9 15%, transparent 15%, transparent 35%, #56B4E9 35%, #56B4E9 80%, transparent 80%); 
-           background-size: 16px 2px; 
-           background-repeat: repeat-x;"),
+                tags$div(style = "width: 24px; border-top: 3px dashed #56B4E9;" ),
                 tags$span(style = "color: #6b6459;",
                           paste0("Sample ", tools::toTitleCase(current_estimator()), ": ", round(fn(isolate(sample_data())), 2))
+                )
+              ),
+              if (show_ci()) tags$div(
+                style = "display: flex; align-items: center; gap: 8px;",
+                tags$div(style = "width: 24px; border-top: 3px dashed #E69F00;"),
+                tags$span(style = "color: #6b6459;",
+                          paste0("95% Plausible Range: [",
+                                 round(quantile(computed_means(), 0.025), 2), ", ",
+                                 round(quantile(computed_means(), 0.975), 2), "]")
                 )
               )
             )
@@ -1021,7 +1076,11 @@ server <- function(input, output, session) {
     # control bin width through sample max/min. and get histogram bin values
     samp_min  <- floor(min(means, mean(means), pop_stat, fn(isolate(sample_data()))))
     samp_max  <- ceiling(max(means, mean(means), pop_stat, fn(isolate(sample_data()))))
-    bin_width <- (samp_max - samp_min) / 40
+    bin_width <- bin_width <- switch(isolate(current_estimator()),
+                                     "mean"    = (samp_max - samp_min) / 40,
+                                     "median"  = (samp_max - samp_min) / 20,
+                                     "minimum" = (samp_max - samp_min) / 20
+    )
     h_info <- hist(means, plot = FALSE, breaks = seq(samp_min, samp_max, by = bin_width))
     
     # make the curve for the true sampling dist with formula (from uniform)
@@ -1042,7 +1101,7 @@ server <- function(input, output, session) {
     # make the histogram manually
     par(bg = "#ede8de", mar = c(4, 4, 1, 1))
     hist(means,
-         col      = adjustcolor("#7c5cbf", alpha.f = 0.2),
+         col      = adjustcolor("#7c5cbf", alpha.f = 0.3),
          border   = "#f5f0e8",
          main     = "",
          xlab     = paste0("Bootstrap ", tools::toTitleCase(isolate(current_estimator()))),
@@ -1057,8 +1116,18 @@ server <- function(input, output, session) {
     )
     # add segments for means
     segments(x0 = round(mean(means), 2),                  y0 = 0, y1 = y_max, col = "#E69F00", lwd = 6, lty = 2)
-    segments(x0 = round(pop_stat, 2),  y0 = 0, y1 = y_max, col = "#CC79A7", lwd = 2, lty = 3)
-    segments(x0 = round(fn(isolate(sample_data())), 2), y0 = 0, y1 = y_max, col = "#56B4E9", lwd = 2, lty = 4)
+    segments(x0 = round(pop_stat, 2),  y0 = 0, y1 = y_max, col = "#CC79A7", lwd = 4, lty = 3)
+    segments(x0 = round(fn(isolate(sample_data())), 2), y0 = 0, y1 = y_max, col = "#56B4E9", lwd = 2, lty = 3)
+    
+    # show plausble range if toggled on. same colour sas mean of sample means
+    if (show_ci()) {
+      ci <- quantile(means, c(0.025, 0.975))
+      segments(x0 = ci[1], y0 = 0, y1 = y_max, col = "#E69F00", lwd = 2, lty = 2)
+      segments(x0 = ci[2], y0 = 0, y1 = y_max, col = "#E69F00", lwd = 2, lty = 2)
+      #shades in the region with slight hue
+      rect(xleft = ci[1], xright = ci[2], ybottom = 0, ytop = y_max,
+           col = adjustcolor("#E69F00", alpha.f = 0.15), border = NA)
+    }
     
     # show the sampling dist curve if toggled
     if (show_clt_curve()) {
