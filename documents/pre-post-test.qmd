@@ -1,0 +1,55 @@
+---
+title: "Knowledge Check: DSCI 100"
+format: html
+---
+
+
+**Unique ID: __________**
+
+
+This assessment will be used to see what you can recall about bootstrapping before and after interacting with the app.
+
+Answer the following questions the best that you can!
+
+## Question 1
+
+**TRUE** or **FALSE**? The bootstrap distribution will always be centered at the population mean. _______
+
+
+## Question 2
+
+**TRUE** or **FALSE**? The bootstrap distribution involves taking many samples from the population, and calculating a sample statistic. _______
+
+
+## Question 3
+
+**TRUE** or **FALSE**? Sampling with replacement can be problematic as individuals may be selected more than once. _______
+
+
+## Question 4
+
+**TRUE** or **FALSE**? As the sample size increases, the bootstrap distribution's 95% plausible range will increase too. _______
+
+
+## Question 5
+
+**TRUE** or **FALSE**? As the sample size increases, the center of the bootstrap distribution will be closer to the sampling statistic (mean/proportion) of the original sample. 
+
+
+## Question 6
+
+**TRUE** or **FALSE**? A plausible range can be created by looking at the percentiles of the bootstrap distribution. _____ 
+
+
+## Question 7
+
+**TRUE** or **FALSE**? The bootstrap distribution approximates the population distribution. _____
+
+## Question 8
+
+**TRUE** or **FALSE**? If we bootstrap from the sampling distribution one time, we will get back the original sample exactly. _____
+
+
+## (Optional) Free Text
+
+Feel free to write anything else you remember about the bootstrap distribution. 

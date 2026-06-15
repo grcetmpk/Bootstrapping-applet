@@ -64,13 +64,27 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<p>🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>The Task
+</div>
+</div>
+<div class="callout-body-container callout-body">
 <p>A farmer has been tending to a large field of carrots and would like to evaluate their growth. The farmer has tasked you with evaluating the growth of the carrots from a random sample of their carrots!</p>
-<section id="taking-a-small-sample" class="level2">
-<h2 class="anchored" data-anchor-id="taking-a-small-sample">Taking A Small Sample</h2>
-<p>Let’s assume that in the entire population, the average length of the carrots is 15cm. The farmer doesn’t know this, though. We need to perform sampling to see if we can gain any information on the population mean.</p>
+<p>The label on the carrots seed packet said that carrots should grow to 15cm in length. He is unsure if he is getting scammed by the Big Seed Industry and would like to get an estimate of the mean carrot length, along with a 95% plausible range.</p>
+</div>
+</div>
+<p>Suppose that seed company wasn’t lying - in the entire population of carrots planted using their seeds, the average length of the carrots is 15cm. The farmer doesn’t believe this, though. We need to perform sampling to see if we can gain any information on the population mean using the farmer’s carrots.</p>
+<section id="part-1-taking-a-small-sample" class="level2">
+<h2 class="anchored" data-anchor-id="part-1-taking-a-small-sample">Part 1: Taking A Small Sample</h2>
 <p>The farmer has offered you a random sample of 30 carrots.</p>
-<section id="step-1-population-settings" class="level3">
-<h3 class="anchored" data-anchor-id="step-1-population-settings">Step 1: Population Settings</h3>
+<section id="population-settings" class="level3">
+<h3 class="anchored" data-anchor-id="population-settings">1.1: Population Settings</h3>
 <p>Configure the app to have the following settings:</p>
 <ul>
 <li><strong>Sample Size:</strong> 30</li>
@@ -79,36 +93,198 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Animation Speed:</strong> 1x</li>
 </ul>
 </section>
-<section id="step-2-take-a-random-sample" class="level3">
-<h3 class="anchored" data-anchor-id="step-2-take-a-random-sample">Step 2: Take a Random Sample</h3>
-<p>Press the <strong>Sample Carrots</strong> button. The carrots available for you to use in your analysis will appear! Note the sample mean that outputs in the sample box.</p>
+<section id="take-a-random-sample" class="level3">
+<h3 class="anchored" data-anchor-id="take-a-random-sample">1.2: Take a Random Sample</h3>
+<p><strong>Press the Sample Carrots button</strong>. The carrots available for you to use in your analysis will appear! Note the sample mean that outputs in the sample box.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Peer Discussion 1:
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Compare the sample mean and population mean. Are they similar with this small sample size?</li>
+</ul>
+</div>
+</div>
 </section>
-<section id="step-3-take-one-bootstrap-sample" class="level3">
-<h3 class="anchored" data-anchor-id="step-3-take-one-bootstrap-sample">Step 3: Take One Bootstrap Sample</h3>
-<p>Press the <strong>Generate 1 Bootstrap Sample</strong> button. This will sample 30 carrots (with replacement) from your original sample. Record the bootstrap mean here: _______________.</p>
-<p><strong>Discuss with a peer the following questions</strong>:</p>
-<ol type="1">
-<li>Were any carrots selected more than once? Were any carrots not selected at all?</li>
-<li>What is the mean of the bootstrap sample? Is this similar or dissimilar from our original sample mean? Is this similar or dissimilar from our population mean?</li>
-</ol>
+<section id="take-one-bootstrap-sample" class="level3">
+<h3 class="anchored" data-anchor-id="take-one-bootstrap-sample">1.3: Take One Bootstrap Sample</h3>
+<p><strong>Press the Generate 1 Bootstrap Sample button</strong>. This will sample 30 carrots (with replacement) from your original sample. <strong>Record the bootstrap mean here</strong>: _______________.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Peer Discussion 2:
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><p>Were any carrots selected more than once? Were any carrots not selected at all?</p></li>
+<li><p>What is the mean of the bootstrap sample? Is this similar or dissimilar from our original sample mean? Is this similar or dissimilar from our population mean?</p></li>
+</ul>
+</div>
+</div>
 </section>
-<section id="step-4-take-another-bootstrap-sample" class="level3">
-<h3 class="anchored" data-anchor-id="step-4-take-another-bootstrap-sample">Step 4: Take Another Bootstrap Sample</h3>
-<p>Press the <strong>Generate 1 Bootstrap Sample</strong> button again. This will sample 30 carrots (with replacement) from your original sample once more. Record the bootstrap mean here: _________.</p>
-<p><strong>Discuss with a peer the following questions</strong>:</p>
-<ol start="3" type="1">
-<li>What is the mean of this new bootstrap sample? How does it compare to the first bootstrap mean?</li>
-</ol>
+<section id="take-another-bootstrap-sample" class="level3">
+<h3 class="anchored" data-anchor-id="take-another-bootstrap-sample">1.4: Take Another Bootstrap Sample</h3>
+<p><strong>Press the Generate 1 Bootstrap Sample button</strong> again. This will take another bootstrap sample of 30 carrots from your original sample once more. <strong>Record the bootstrap mean here: _________</strong>.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Peer Discussion 3:
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>What is the mean of this new bootstrap sample? How does it compare to the sample mean, or the previous bootstrap mean?</li>
+</ul>
+</div>
+</div>
 </section>
-<section id="step-5-take-another-1000-bootstrap-samples" class="level3">
-<h3 class="anchored" data-anchor-id="step-5-take-another-1000-bootstrap-samples">Step 5: Take Another 1000 Bootstrap Samples</h3>
-<p>Press the <strong>Generate 1000 Bootstrap Sample</strong> button again. This will sample 30 carrots (with replacement) from your original sample 1000 more times. Look at the plot of the bootstrap distribution.</p>
-<p><strong>Discuss with a peer the following questions</strong>:</p>
-<ol start="4" type="1">
-<li><p>Where is the center of the bootstrap distribution? Is it close to the population mean, or the original sample mean?</p></li>
-<li><p>Press the toggle to display the sampling distribution. How do the sampling and bootstrap distribution compare? How are they similar or different?</p></li>
-</ol>
+<section id="take-another-1000-bootstrap-samples" class="level3">
+<h3 class="anchored" data-anchor-id="take-another-1000-bootstrap-samples">1.5: Take Another 1000 Bootstrap Samples</h3>
+<p><strong>Press the Generate 1000 Bootstrap Sample button</strong> again. This will sample 30 carrots (with replacement) from your original sample 1000 more times. Look at the plot of the bootstrap distribution.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Peer Discussion 4:
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Where is the center of the bootstrap distribution? Is it close to the population mean, or the original sample mean?</li>
+<li>Press the toggle to display the sampling distribution. How do the sampling and bootstrap distribution compare? How are they similar or different?</li>
+</ul>
+</div>
+</div>
 </section>
+</section>
+<section id="part-2-taking-a-larger-sample" class="level2">
+<h2 class="anchored" data-anchor-id="part-2-taking-a-larger-sample">Part 2: Taking A Larger Sample</h2>
+<p>The farmer has graciously offered 100 new, randomly selected carrots for the analysis.</p>
+<section id="population-settings-1" class="level3">
+<h3 class="anchored" data-anchor-id="population-settings-1">2.1: Population Settings</h3>
+<p>Change the sample size to the following, leaving all other settings the same:</p>
+<ul>
+<li><strong>Sample Size:</strong> 100</li>
+</ul>
+</section>
+<section id="take-a-random-sample-1" class="level3">
+<h3 class="anchored" data-anchor-id="take-a-random-sample-1">2.2: Take a Random Sample</h3>
+<p><strong>Press the Sample Carrots button</strong>. The carrots available for you to use in your analysis will appear! Note the sample mean that outputs in the sample box.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Peer Discussion 5:
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Compare the sample mean and population mean. How has the relationship between the sample mean and population mean changed with the larger sample size (if at all) for this one sample?</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="take-one-bootstrap-sample-1" class="level3">
+<h3 class="anchored" data-anchor-id="take-one-bootstrap-sample-1">2.3: Take One Bootstrap Sample</h3>
+<p><strong>Press the Generate 1 Bootstrap Sample button</strong>. This will sample <strong>100</strong> carrots (with replacement) from your original sample. <strong>Record the bootstrap mean here</strong>: _______________.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Peer Discussion 6:
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>How does the bootstrap mean compare to the sample mean in this larger sample size?</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="take-another-bootstrap-sample-1" class="level3">
+<h3 class="anchored" data-anchor-id="take-another-bootstrap-sample-1">2.4: Take Another Bootstrap Sample</h3>
+<p><strong>Press the Generate 1 Bootstrap Sample button</strong> again. This will take another bootstrap sample of 100 carrots from your original sample once more. <strong>Record the bootstrap mean here: _________</strong>.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Peer Discussion 7:
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>What is the mean of this new bootstrap sample? How does it compare to the sample mean, or the first bootstrap mean?</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="take-another-1000-bootstrap-samples-1" class="level3">
+<h3 class="anchored" data-anchor-id="take-another-1000-bootstrap-samples-1">2.5: Take Another 1000 Bootstrap Samples</h3>
+<p><strong>Press the Generate 1000 Bootstrap Sample button</strong> again. This will sample 30 carrots (with replacement) from your original sample 1000 more times. Look at the plot of the bootstrap distribution.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Peer Discussion 8:
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><p>How has the relationship between the centre of the bootstrap distribution and the sampling mean changed? Are the results more or less similar with this larger sample size?</p></li>
+<li><p>Press the toggle to display the sampling distribution. How do the sampling and bootstrap distribution compare with this larger sample size?</p></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="communicating-to-farmer-clem" class="level3">
+<h3 class="anchored" data-anchor-id="communicating-to-farmer-clem">2.6 Communicating to Farmer Clem</h3>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Peer Discussion 9:
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Based on the sample of 100 carrots, what can you say about the population mean? Consider the point estimate and 95% plausible range, and discuss with a peer how you would communicate this back to farmer Clem.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="part-3-explore-the-app" class="level2">
+<h2 class="anchored" data-anchor-id="part-3-explore-the-app">Part 3: Explore the App!</h2>
+<p>Feel free to play with the settings to see how the bootstrap distribution changes.</p>
+<p>When interacting with the app, always:</p>
+<ul>
+<li>Decide on the settings first (maybe it would be interesting to change one at a time!)</li>
+<li>Press Generate Sample</li>
+<li>Generate bootstrap samples individually (Generate One Bootstrap Sample) or all at once (Generate 1000 Bootstrap Samples).</li>
+</ul>
 </section>
 
 </main>

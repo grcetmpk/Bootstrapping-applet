@@ -1013,7 +1013,7 @@ server <- function(input, output, session) {
                   )
                 )
               ),
-              "95% Plausibel Range"
+              "95% Plausible Range"
             )
           ),
           #display the number of samples
