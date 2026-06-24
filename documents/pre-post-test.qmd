@@ -23,7 +23,7 @@ Answer the following questions the best that you can!
 
 ## Question 3
 
-**TRUE** or **FALSE**? Sampling with replacement can be problematic as individuals may be selected more than once. _______
+**TRUE** or **FALSE**? In the bootstrap sample, we want to ensure that each observation is selected at most one time. 
 
 
 ## Question 4

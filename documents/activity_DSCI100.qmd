@@ -27,7 +27,7 @@ The farmer has offered you a random sample of 30 carrots.
 
 Configure the app to have the following settings:
 
-* **Sample Size:** 30
+* **Sample Size:** 20
 * **Population Mean:** 15 (cm)
 * **Estimator:** Mean
 * **Animation Speed:** 1x
@@ -82,7 +82,7 @@ Configure the app to have the following settings:
 
 ## Part 2: Taking A Larger Sample
 
-The farmer has graciously offered 100 new, randomly selected carrots for the analysis. 
+The farmer has graciously offered 75 new, randomly selected carrots for the analysis. 
 
 ### 2.1: Population Settings
 
@@ -141,7 +141,7 @@ Change the sample size to the following, leaving all other settings the same:
 :::{.callout-note icon=false}
 
 #### Peer Discussion 9:
-* Based on the sample of 100 carrots, what can you say about the population mean? Consider the point estimate and 95% plausible range, and discuss with a peer how you would communicate this back to farmer Clem. 
+* Based on the sample of 75 carrots, what would you tell the farmer about the population mean of the carrot lengths? Consider the point estimate and 95% plausible range, and discuss with a peer how you would communicate this back to farmer Clem. 
 :::
 
 ## Part 3: Explore the App!
