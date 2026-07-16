@@ -1,6 +1,6 @@
 ---
 title: "Knowledge Check: DSCI 100"
-format: html
+format: pdf
 ---
 
 
@@ -18,7 +18,7 @@ Answer the following questions the best that you can!
 
 ## Question 2
 
-**TRUE** or **FALSE**? The bootstrap distribution involves taking many samples from the population, and calculating a sample statistic. _______
+**TRUE** or **FALSE**? To obtain a bootstrap distribution, we take many different samples from the population and calculate a sample statistic from each sample. _______
 
 
 ## Question 3
@@ -28,24 +28,13 @@ Answer the following questions the best that you can!
 
 ## Question 4
 
-**TRUE** or **FALSE**? As the sample size increases, the bootstrap distribution's 95% plausible range will increase too. _______
-
+**TRUE** or **FALSE**? As the sample size increases, the center of the bootstrap distribution will be closer to the sampling statistic (mean/proportion) of the original sample. 
 
 ## Question 5
 
-**TRUE** or **FALSE**? As the sample size increases, the center of the bootstrap distribution will be closer to the sampling statistic (mean/proportion) of the original sample. 
-
-
-## Question 6
-
-**TRUE** or **FALSE**? A plausible range can be created by looking at the percentiles of the bootstrap distribution. _____ 
-
-
-## Question 7
-
 **TRUE** or **FALSE**? The bootstrap distribution approximates the population distribution. _____
 
-## Question 8
+## Question 6
 
 **TRUE** or **FALSE**? If we bootstrap from the sampling distribution one time, we will get back the original sample exactly. _____
 

@@ -1,6 +1,6 @@
 ---
 title: "Bootstrapping Activity: DSCI 100"
-format: html
+format: pdf
 ---
 
 🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕
