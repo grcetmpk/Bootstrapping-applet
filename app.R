@@ -174,7 +174,7 @@ ui <- fluidPage(
       
       .population-field-bg {
         flex: 1; 
-        background-image: url('carrot_field.jpg');
+        background-image: url('carrot_field.png');
         background-size: cover;
         background-position: center;
         position: relative;
