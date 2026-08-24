@@ -3,9 +3,6 @@ title: "Bootstrapping Activity: DSCI 100"
 format: pdf
 ---
 
-🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕🥕
-
-:::{.callout-warning icon=false}
 
 ## The Task
 
@@ -13,9 +10,8 @@ A farmer has been tending to a large field of carrots and would like to evaluate
 
 The label on the carrots seed packet said that carrots should grow to 15cm in length. He is unsure if he is getting scammed by the Big Seed Industry and would like to get an estimate of the mean carrot length, along with a 95% plausible range. 
 
-:::
 
-Suppose that seed company wasn't lying - in the entire population of carrots planted using their seeds, the average length of the carrots is 15cm. The farmer doesn't believe this, though. We need to perform sampling to see if we can gain any information on the population mean using the farmer's carrots. 
+Suppose that seed company wasn't lying - in the entire population of carrots planted using their seeds, the average length of the carrots is 15cm. The farmer doesn't believe this, though. We need to take a sample to see if we can gain any information on the population mean using the farmer's carrots. 
 
 
 ## Part 1: Taking A Small Sample
@@ -65,7 +61,9 @@ Configure the app to have the following settings:
 
 :::{.callout-note icon=false}
 #### Peer Discussion 3:
-* What is the mean of this new bootstrap sample? How does it compare to the sample mean, or the previous bootstrap mean?
+* What is the mean of this new bootstrap sample? How does it compare to the sample mean? How does it compare to the previous bootstrap mean? 
+
+**Note: if you forgot to record your previous bootstrap mean, check the plot or click the "History" button in the Bootstrap Sample section.**
 :::
 
 ### 1.5: Take Another 1000 Bootstrap Samples
@@ -88,7 +86,7 @@ The farmer has graciously offered 75 new, randomly selected carrots for the anal
 
 Change the sample size to the following, leaving all other settings the same:
 
-* **Sample Size:** 100
+* **Sample Size:** 75
 
 
 ### 2.2: Take a Random Sample
@@ -104,7 +102,7 @@ Change the sample size to the following, leaving all other settings the same:
 
 ### 2.3: Take One Bootstrap Sample
 
-**Press the Generate 1 Bootstrap Sample button**. This will sample **100** carrots (with replacement) from your original sample. **Record the bootstrap mean here**: _______________. 
+**Press the Generate 1 Bootstrap Sample button**. This will sample **75** carrots (with replacement) from your original sample. **Record the bootstrap mean here**: _______________. 
 
 
 :::{.callout-note icon=false}
@@ -126,7 +124,7 @@ Change the sample size to the following, leaving all other settings the same:
 
 ### 2.5: Take Another 1000 Bootstrap Samples
 
-**Press the Generate 1000 Bootstrap Sample button** again. This will sample 30 carrots (with replacement) from your original sample 1000 more times. Look at the plot of the bootstrap distribution. 
+**Press the Generate 1000 Bootstrap Sample button** again. This will sample 75 carrots (with replacement) from your original sample 1000 more times. Look at the plot of the bootstrap distribution. 
 
 :::{.callout-note icon=false}
 
@@ -137,6 +135,9 @@ Change the sample size to the following, leaving all other settings the same:
 :::
 
 ### 2.6 Communicating to Farmer Clem
+
+
+* Press the toggle to display the 95% Plausible Range.
 
 :::{.callout-note icon=false}
 
