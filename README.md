@@ -1,11 +1,9 @@
 # Flexible Learning Bootstrapping Applet (prev. Grace's Candy Shop)
 
-This is a repository that builds a Shiny App at <https://grcetmpk.shinyapps.io/bootstrap_dsci100/>.
+This is a repository that builds a Shiny App at [https://grcetmpk.shinyapps.io/bootstrap_dsci100/](https://shiny-apps.stat.ubc.ca/bootstrapping-carrots/)](https://shiny-apps.stat.ubc.ca/bootstrapping-carrots/).
 
 This app was build for undergraduate studies at the University of British Columbia, with a focus on DSCI 100. 
 The purpose is to provide a visual representation of the bootstrap sampling process, as an aid for lecture and lab activities. 
-For details on bootstrap theory, see (INSERT A LINK HER). 
-Claude AI was used to develop this app. 
 
 ## App Details
 The fictional context for this app is a gardener trying to estimate the average length of carrots in their garden, to ensure they are fully grown. 
